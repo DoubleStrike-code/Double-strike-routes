@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double Strike Pest Control — Route Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --green:#39ff14; --navy:#0d1433; --navy-mid:#0a0f28; --navy-dark:#060b1a;
+  --white:#fff; --gray-100:#f0f2f7; --gray-200:#dde1ed; --gray-400:#8892aa; --gray-600:#4a5368;
+  --text:#0d1433; --muted:#6b7591; --border:#dde1ed;
+  --s-bg:#eafbdf; --s-tx:#2a6b0a; --s-br:#7cc94a;
+  --w-bg:#fff8e6; --w-tx:#7a5200; --w-br:#f0b429;
+  --d-bg:#fff0f0; --d-tx:#b91c1c; --d-br:#f87171;
+  --i-bg:#e8f0fe; --i-tx:#1a3a8a; --i-br:#93b4f0;
+  --p-bg:#f3e8ff; --p-tx:#6b21a8; --p-br:#c084fc;
+  --r:10px; --rs:6px; --sh:0 1px 4px rgba(13,20,51,.08);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Barlow',sans-serif; background:#f0f2f7; color:var(--text); min-height:100vh; }
+.header { background:var(--navy); border-bottom:3px solid var(--green); padding:0 1.25rem; display:flex; align-items:center; justify-content:space-between; height:62px; position:sticky; top:0; z-index:100; }
+.logo { display:flex; align-items:center; gap:10px; }
+.logo img { height:44px; width:auto; object-fit:contain; filter:drop-shadow(0 0 6px rgba(57,255,20,.25)); }
+.logo-name { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:var(--white); line-height:1.1; }
+.logo-sub { font-family:'Barlow Condensed',sans-serif; font-size:9px; font-weight:700; color:var(--green); letter-spacing:.2em; text-transform:uppercase; }
+.hdr-right { display:flex; align-items:center; gap:8px; }
+.today-chip { font-size:11px; color:rgba(255,255,255,.55); background:rgba(255,255,255,.06); padding:5px 12px; border-radius:20px; white-space:nowrap; }
+.btn-add-hdr { background:var(--green); color:var(--navy); font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:13px; padding:7px 16px; border:none; border-radius:var(--rs); cursor:pointer; letter-spacing:.05em; display:flex; align-items:center; gap:5px; }
+.btn-add-hdr:hover { opacity:.88; }
+.layout { display:flex; min-height:calc(100vh - 65px); }
+.sidebar { width:200px; flex-shrink:0; background:var(--white); border-right:1px solid var(--border); padding:1.25rem 0; position:sticky; top:65px; height:calc(100vh - 65px); overflow-y:auto; }
+.nav-section { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--gray-400); padding:14px 20px 5px; }
+.nav-item { display:flex; align-items:center; gap:9px; padding:10px 20px; font-size:14px; color:var(--muted); cursor:pointer; border-left:3px solid transparent; transition:all .15s; }
+.nav-item:hover { background:var(--gray-100); color:var(--text); }
+.nav-item.on { color:var(--navy); font-weight:600; border-left-color:var(--green); background:var(--gray-100); }
+.nav-item i { font-size:18px; }
+.main { flex:1; padding:1.5rem; max-width:980px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:1.5rem; }
+.stat { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; box-shadow:var(--sh); }
+.stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:5px; }
+.stat-val { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:900; color:var(--text); line-height:1; }
+.stat-val.red { color:var(--d-tx); } .stat-val.amber { color:var(--w-tx); } .stat-val.green { color:var(--s-tx); }
+.banner { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--rs); margin-bottom:1.25rem; font-size:13px; font-weight:500; }
+.bwarn { background:var(--w-bg); color:var(--w-tx); border:1px solid var(--w-br); }
+.binfo { background:var(--i-bg); color:var(--i-tx); border:1px solid var(--i-br); }
+.bsuc { background:var(--s-bg); color:var(--s-tx); border:1px solid var(--s-br); }
+.banner i { font-size:16px; }
+.page-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:10px; }
+.page-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; color:var(--navy); display:flex; align-items:center; gap:8px; }
+.page-title i { font-size:22px; color:var(--green); }
+.card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1.25rem; box-shadow:var(--sh); margin-bottom:1rem; }
+.rc { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1rem 1.25rem; box-shadow:var(--sh); margin-bottom:8px; border-left:4px solid var(--border); }
+.rc.overdue { border-left-color:var(--d-br); } .rc.soon { border-left-color:var(--w-br); } .rc.ok { border-left-color:var(--s-br); } .rc.never { border-left-color:var(--gray-200); }
+.rc-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.rc-name { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; color:var(--navy); }
+.rc-notes { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.5; }
+.tech-badge { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:3px 9px; border-radius:20px; background:var(--i-bg); color:var(--i-tx); font-weight:600; margin-top:5px; }
+.rc-meta { display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.mi { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+.mi i { font-size:13px; }
+.rc-actions { display:flex; gap:6px; align-items:center; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end; }
+.badge { font-size:11px; font-weight:600; padding:4px 9px; border-radius:20px; white-space:nowrap; display:inline-flex; align-items:center; gap:3px; }
+.b-ov { background:var(--d-bg); color:var(--d-tx); border:1px solid var(--d-br); }
+.b-so { background:var(--w-bg); color:var(--w-tx); border:1px solid var(--w-br); }
+.b-ok { background:var(--s-bg); color:var(--s-tx); border:1px solid var(--s-br); }
+.b-nv { background:var(--gray-100); color:var(--gray-600); border:1px solid var(--gray-200); }
+.b-hol { background:var(--p-bg); color:var(--p-tx); border:1px solid var(--p-br); }
+button { font-family:'Barlow',sans-serif; font-size:13px; padding:7px 13px; border:1px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+button:hover { background:var(--gray-100); }
+button i { font-size:14px; }
+.btn-done { background:var(--s-bg); color:var(--s-tx); border-color:var(--s-br); font-weight:600; }
+.btn-done:hover { background:#d4f5b0; }
+.btn-danger { color:var(--d-tx); border-color:var(--d-br); background:transparent; }
+.btn-danger:hover { background:var(--d-bg); }
+.btn-green { background:var(--green); color:var(--navy); border-color:var(--green); font-weight:700; font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:.04em; }
+.btn-green:hover { opacity:.88; }
+.filters { display:flex; gap:6px; flex-wrap:wrap; }
+.fb { font-size:12px; padding:5px 13px; border-radius:20px; color:var(--muted); border:1px solid var(--border); background:var(--white); cursor:pointer; }
+.fb.on { background:var(--navy); color:var(--white); border-color:var(--navy); font-weight:600; }
+.fb:hover:not(.on) { background:var(--gray-100); }
+.form-grid { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+.fg { display:flex; flex-direction:column; gap:4px; flex:1; min-width:130px; }
+.fg label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
+input,select,textarea { font-family:'Barlow',sans-serif; font-size:14px; padding:8px 11px; border:1px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); width:100%; }
+input:focus,select:focus,textarea:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 2px rgba(13,20,51,.1); }
+textarea { height:64px; resize:vertical; }
+select { height:38px; }
+.edit-box { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.edit-box.open { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+.data-table { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
+.data-table th { text-align:left; padding:9px 10px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; border-bottom:2px solid var(--border); background:var(--gray-100); }
+.data-table td { padding:10px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:top; word-break:break-word; }
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr:hover td { background:var(--gray-100); }
+.hist-item { background:var(--white); border:1px solid var(--border); border-radius:var(--rs); margin-bottom:6px; box-shadow:var(--sh); overflow:hidden; }
+.hi-main { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; font-size:13px; flex-wrap:wrap; gap:8px; }
+.hi-name { font-weight:600; color:var(--navy); display:flex; align-items:center; gap:6px; }
+.hi-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.change-log { background:var(--gray-100); border-top:1px solid var(--border); padding:8px 14px; }
+.change-entry { font-size:11px; color:var(--muted); padding:3px 0; display:flex; gap:8px; align-items:baseline; }
+.change-entry strong { color:var(--text); font-weight:600; }
+.change-entry .change-field { color:var(--i-tx); font-weight:600; }
+.tech-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+.tech-row:last-child { border-bottom:none; }
+.tech-avatar { width:36px; height:36px; border-radius:50%; background:var(--navy); color:var(--green); font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pane { display:none; } .pane.on { display:block; }
+.empty-state { text-align:center; padding:3rem 1rem; color:var(--muted); }
+.empty-state i { font-size:36px; display:block; margin-bottom:10px; opacity:.4; }
+.empty-state p { font-size:14px; }
+.share-box { background:var(--navy-dark); border-radius:var(--rs); padding:12px 16px; font-size:13px; color:var(--green); word-break:break-all; margin:10px 0; font-family:monospace; }
+.step { display:flex; gap:14px; margin-bottom:1.25rem; align-items:flex-start; }
+.step-num { width:28px; height:28px; border-radius:50%; background:var(--navy); color:var(--green); font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+.step-content h3 { font-size:14px; font-weight:600; margin-bottom:4px; }
+.step-content p { font-size:13px; color:var(--muted); line-height:1.6; }
+.step-content a { color:var(--navy); font-weight:600; }
+.hol-tag { font-size:10px; background:var(--p-bg); color:var(--p-tx); border:1px solid var(--p-br); padding:2px 7px; border-radius:20px; margin-left:6px; font-weight:600; }
+
+/* ── MOBILE ── */
+@media(max-width:700px) {
+  .sidebar { display:none; }
+  .layout { display:block; }
+  .main { padding:.75rem; max-width:100%; }
+
+  /* Bottom nav bar — fixed at bottom like a real app */
+  .mobile-nav {
+    display:flex; position:fixed; bottom:0; left:0; right:0; z-index:200;
+    background:var(--white); border-top:1px solid var(--border);
+    padding:0; gap:0; box-shadow:0 -2px 12px rgba(0,0,0,.08);
+    -webkit-overflow-scrolling:touch;
+  }
+  .mobile-nav button {
+    flex:1; font-size:10px; padding:8px 4px 10px; border:none;
+    background:transparent; border-top:2px solid transparent;
+    border-radius:0; color:var(--muted); white-space:nowrap;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-family:'Barlow',sans-serif;
+  }
+  .mobile-nav button i { font-size:20px; }
+  .mobile-nav button.on { color:var(--navy); font-weight:600; border-top-color:var(--green); background:var(--gray-100); }
+  .mobile-nav button:hover:not(.on) { background:var(--gray-100); }
+
+  /* Add bottom padding so content isn't hidden behind nav */
+  .main { padding-bottom:80px; }
+
+  /* Header compact */
+  .header { height:54px; padding:0 1rem; }
+  .logo img { height:36px; }
+  .logo-name { font-size:17px; }
+  .logo-sub { display:none; }
+  .hdr-right .today-chip { display:none; }
+  .btn-add-hdr { font-size:12px; padding:6px 12px; }
+  .btn-add-hdr span { display:none; }
+
+  /* Stats grid — 2 columns on mobile */
+  .stats { grid-template-columns:1fr 1fr; gap:8px; }
+  .stat { padding:10px 12px; }
+  .stat-val { font-size:26px; }
+  .stat-label { font-size:10px; }
+
+  /* Route cards */
+  .rc { padding:.875rem 1rem; }
+  .rc-top { flex-direction:column; gap:8px; }
+  .rc-name { font-size:16px; }
+  .rc-actions {
+    width:100%; display:grid;
+    grid-template-columns:auto 1fr auto auto;
+    gap:6px; align-items:center;
+  }
+  .rc-actions .badge { grid-column:1; }
+  .rc-actions .btn-done { grid-column:2; }
+  .rc-actions button:nth-child(3) { grid-column:3; } /* view */
+  .rc-actions button:nth-child(4) { grid-column:4; } /* edit */
+  .rc-actions button:nth-child(5) { grid-column:5; } /* delete */
+
+  /* My route cards */
+  .my-rc-header { flex-direction:column; gap:10px; }
+  .my-rc-actions { width:100%; display:flex; gap:8px; }
+  .my-rc-actions button { flex:1; justify-content:center; }
+
+  /* Schedule table — stack on mobile */
+  .data-table { font-size:12px; }
+  .data-table th, .data-table td { padding:7px 8px; }
+
+  /* Page heads */
+  .page-head { flex-direction:column; align-items:flex-start; gap:8px; }
+  .page-title { font-size:18px; }
+
+  /* Form grids stack vertically */
+  .form-grid { flex-direction:column; }
+  .fg { min-width:100% !important; max-width:100% !important; }
+
+  /* Add form */
+  #add-form { padding:1rem; }
+
+  /* Filters scroll horizontally */
+  .filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .fb { white-space:nowrap; flex-shrink:0; }
+
+  /* Modal full screen on mobile */
+  .modal-overlay { padding:0; align-items:flex-end; }
+  .modal-box { border-radius:var(--r) var(--r) 0 0; max-height:92vh; width:100%; }
+  .modal-header { border-radius:var(--r) var(--r) 0 0; padding:.875rem 1rem; }
+  .modal-title { font-size:18px; }
+  .modal-body { padding:1rem; }
+
+  /* Edit modal */
+  .edit-modal-box { border-radius:var(--r) var(--r) 0 0 !important; max-height:95vh; }
+
+  /* Stop rows in modal */
+  .stop-row { padding:8px 0; }
+  .stop-name { font-size:13px; }
+  .stop-addr { font-size:11px; }
+
+  /* Banner text size */
+  .banner { font-size:12px; }
+
+  /* Tech rows */
+  .tech-avatar { width:32px; height:32px; font-size:13px; }
+
+  /* Schedule controls stack */
+  .page-head > div:last-child { width:100%; }
+  .page-head > div:last-child select { flex:1; }
+}
+@media(min-width:701px) { .mobile-nav { display:none; } }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.modal-box { background:var(--white); border-radius:var(--r); max-width:700px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 8px 40px rgba(0,0,0,0.25); }
+.modal-header { background:var(--navy); color:var(--white); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-radius:var(--r) var(--r) 0 0; border-bottom:3px solid var(--green); }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; }
+.modal-body { padding:1.25rem; }
+.stop-row { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); align-items:flex-start; }
+.stop-row:last-child { border-bottom:none; }
+.stop-num { width:26px; height:26px; border-radius:50%; background:var(--navy); color:var(--green); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.stop-name { font-size:14px; font-weight:600; color:var(--navy); }
+.stop-addr { font-size:12px; color:var(--muted); margin-top:2px; }
+.stop-time { font-size:11px; font-weight:600; color:var(--s-tx); background:var(--s-bg); padding:2px 7px; border-radius:20px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+.stop-flag { font-size:11px; font-weight:600; color:var(--w-tx); background:var(--w-bg); padding:2px 7px; border-radius:20px; margin-top:2px; display:inline-block; }
+.my-route-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1.25rem; box-shadow:var(--sh); margin-bottom:12px; }
+.my-rc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px; }
+.my-rc-name { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:var(--navy); }
+.my-rc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-view { background:var(--navy); color:var(--white); border-color:var(--navy); font-weight:600; }
+.btn-view:hover { background:var(--navy-mid); }
+@media print {
+  .no-print { display:none !important; }
+  .modal-overlay { position:static; background:none; padding:0; }
+  .modal-box { box-shadow:none; max-height:none; }
+  body > *:not(.modal-overlay) { display:none; }
+}
+
+/* Edit modal */
+.edit-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:500; display:flex; align-items:flex-end; justify-content:center; }
+@media(min-width:701px) { .edit-modal-overlay { align-items:center; } }
+.edit-modal-box { background:var(--white); border-radius:var(--r) var(--r) 0 0; width:100%; max-width:680px; max-height:92vh; overflow-y:auto; box-shadow:0 -4px 30px rgba(0,0,0,.2); display:flex; flex-direction:column; }
+@media(min-width:701px) { .edit-modal-box { border-radius:var(--r); max-height:90vh; } }
+.edit-modal-header { background:var(--navy); color:var(--white); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--green); flex-shrink:0; }
+.edit-modal-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; }
+.edit-modal-body { padding:1.25rem; overflow-y:auto; flex:1; }
+.edit-modal-footer { padding:1rem 1.25rem; border-top:1px solid var(--border); display:flex; gap:8px; background:var(--white); flex-shrink:0; }
+.edit-modal-footer button { flex:1; justify-content:center; font-size:14px; padding:10px; }
+.edit-field { margin-bottom:1.25rem; }
+.edit-field label { display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
+.edit-field input, .edit-field select, .edit-field textarea { width:100%; font-size:15px; padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; }
+.edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(13,20,51,.1); }
+.edit-field select { height:44px; }
+.edit-field textarea { height:180px; resize:vertical; line-height:1.6; }
+.edit-field .field-hint { font-size:11px; color:var(--muted); margin-top:5px; line-height:1.5; }
+.edit-section { font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.08em; margin:1.25rem 0 .75rem; padding-bottom:6px; border-bottom:2px solid var(--green); }
+
+/* Stop editor */
+.stop-editor { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.stop-item { display:flex; gap:8px; align-items:flex-start; background:var(--gray-100); border:1px solid var(--border); border-radius:var(--rs); padding:10px 12px; }
+.stop-item-left { display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; }
+.stop-item-row { display:flex; gap:6px; flex-wrap:wrap; }
+.stop-item input { font-size:14px; padding:7px 10px; border:1px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; flex:1; min-width:120px; }
+.stop-item input:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 2px rgba(13,20,51,.08); }
+.stop-item input.time-input { max-width:130px; flex:none; }
+.stop-item input.note-input { font-size:13px; color:var(--muted); }
+.stop-drag { cursor:grab; color:var(--gray-400); padding:2px 4px; font-size:18px; align-self:center; user-select:none; }
+.stop-drag:active { cursor:grabbing; }
+.btn-remove-stop { background:transparent; border:none; color:var(--d-tx); cursor:pointer; padding:4px 6px; font-size:16px; align-self:center; flex-shrink:0; border-radius:4px; }
+.btn-remove-stop:hover { background:var(--d-bg); }
+.btn-add-stop { width:100%; justify-content:center; border-style:dashed; color:var(--muted); font-size:13px; padding:10px; }
+.btn-add-stop:hover { background:var(--gray-100); border-color:var(--navy); color:var(--navy); }
+.stop-num-badge { width:22px; height:22px; border-radius:50%; background:var(--navy); color:var(--green); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; font-family:'Barlow Condensed',sans-serif; }
+
+/* Scheduled assignment cards */
+.assignment-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1rem 1.25rem; margin-bottom:8px; box-shadow:var(--sh); border-left:4px solid var(--i-br); }
+.assignment-card.today { border-left-color:var(--green); background:#f6fff0; }
+.assignment-card.past { border-left-color:var(--gray-200); opacity:.7; }
+.asgn-header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.asgn-route { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; color:var(--navy); }
+.asgn-meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.asgn-chip { font-size:11px; display:flex; align-items:center; gap:4px; color:var(--muted); }
+.asgn-chip i { font-size:13px; }
+.asgn-actions { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+
+/* Upcoming section */
+.upcoming-group { margin-bottom:1.5rem; }
+.upcoming-date-head { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; padding:6px 0; border-bottom:1px solid var(--border); margin-bottom:8px; }
+.upcoming-date-head.today-head { color:var(--green); border-bottom-color:var(--green); }
+
+/* Schedule assignment modal */
+.sa-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:500px) { .sa-grid { grid-template-columns:1fr; } }
+
+/* Mobile edit modal improvements */
+@media(max-width:700px) {
+  .sa-grid { grid-template-columns:1fr; }
+  .stop-item-row { flex-direction:column; }
+  .stop-item input.time-input { max-width:100%; }
+}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <img src="data:image/png;base64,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KhUCyGZTjIF7bpwzKYEIOEf3GZW7IkmMI1Zj1p5s+wwv1HcuSaLhN+tKAI6gFWPE1GugLogcSfl85rFH3v6vu5fV52uIZCrNHAcLhco554792f2L0+lMWKGIimXl8zm3GLFUsmtrc26w5dmn377rm68whg88fP2CMycRlElS99HeW298atO27gvOG3//Q4v9lfYus1JxSiULAAjkt77+l5f/us00kRtkcNNxgIAe/N31M2a2Xn7Rg1t3Hrv26tPu/eFHCoX+2tqsVsaIf3rm7Qd/805zQ/6jn5j9g3tf23e490u3L/zs588DlJyZ5XK5JlsT2eRCWJWKDXqtVYSxaJrAa4n2+xcM1ctcJcsA4Rk6vr9EJETlL8+/u2XH/jSY9z/4kfb21McXP3WsUMrneW9v8aUXN9gV0d9fyefTANAxvGHegtHPPPneQKkybeqw02cPf+zRf5zoL82Z3bHsb+s2bt+b45lnn1qzdfOhwkB5xsxhQva9umxjwa58bPGs3buOvvzSZgQsl5za+rTtiFmzhk+d1m6Y+MrL7/34vmUOwKKFY++6e8Edt7+wau1hAP7s02ueftJ64/WtA5az4s2aF19Ye+554558YtVAwSoWrVLJHjGywbFLM2Y1TZvcsW9f199XbkLAtvYc53ztms5tWw5du3juitc379rZbVWEELK2Ni2kXLhw4tBh9bZtB/pTi21HKrr1Ul4iP8MSbppMSCT43NLTR5yzQ13dGzceyDDW0ZG79vp5y15eXS5XOMpFF42753vP3bfkhcZs8823nrH0z5u27j4wdfyYu++97BOf/A1B8Zc//2wmIz7+yV8CiO9887JdO49wBiPH5MtW99f+47XDx3vOmT/lg1eNtRy7riY9Zlz2mqt/8d77u6dN6Jh/9pA//mHrgF24/ppzHnn8pnKl+OaKLRmTSZI33LTg3HPmffGrx06csBsb67uP9D70wD+RUVOtObTDALB/+fNld37jqTRmP3nD6fnalJSF3z20etOOfYs/PH/osBpkYlhz3cWXTHnj9U1fvv3xH/7ko2vX7Lr0wvuKonz5RdNbWtKPPPa+hNKSH99w+5cuKpctziNamwahgG7YlcUcyFBNfeQjpCQCkFKaJtu+7cD+fcccWZ44uSWbzSxftqnslExGbUNSb6zYyDlbdMnEH/z4moZGzg08fU775k17GXMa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" alt="Double Strike logo">
+    <div>
+      <div class="logo-name">Double Strike</div>
+      <div class="logo-sub">Route Tracker</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="today-chip" id="today-chip"></div>
+    <button class="btn-add-hdr" onclick="openAdd()"><i class="ti ti-plus"></i> Add route</button>
+  </div>
+</div>
+
+<div class="mobile-nav">
+  <button class="on" onclick="showTab('dashboard',this)"><i class="ti ti-home"></i>Home</button>
+  <button onclick="showTab('myroutes',this)"><i class="ti ti-user-check"></i>Mine</button>
+  <button onclick="showTab('routes',this)"><i class="ti ti-map-2"></i>Routes</button>
+  <button onclick="showTab('schedule',this)"><i class="ti ti-calendar"></i>Schedule</button>
+  <button onclick="showTab('assignments',this)"><i class="ti ti-calendar-plus"></i>Assign</button>
+  <button onclick="showTab('techs',this)"><i class="ti ti-users"></i>Techs</button>
+  <button onclick="showTab('history',this)"><i class="ti ti-history"></i>History</button>
+  <button onclick="showTab('share',this)"><i class="ti ti-share"></i>Share</button>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="nav-section">Main</div>
+    <div class="nav-item" onclick="showTab('myroutes',this)"><i class="ti ti-user-check"></i>My Routes</div>
+    <div class="nav-item on" onclick="showTab('dashboard',this)"><i class="ti ti-home"></i>Dashboard</div>
+    <div class="nav-item" onclick="showTab('routes',this)"><i class="ti ti-map-2"></i>Routes</div>
+    <div class="nav-item" onclick="showTab('schedule',this)"><i class="ti ti-calendar"></i>Schedule</div>
+    <div class="nav-item" onclick="showTab('assignments',this)"><i class="ti ti-calendar-plus"></i>Assign Routes</div>
+    <div class="nav-section">Team</div>
+    <div class="nav-item" onclick="showTab('techs',this)"><i class="ti ti-users"></i>Technicians</div>
+    <div class="nav-item" onclick="showTab('history',this)"><i class="ti ti-history"></i>History &amp; Changes</div>
+    <div class="nav-section">Setup</div>
+    <div class="nav-item" onclick="showTab('share',this)"><i class="ti ti-share"></i>Share &amp; Access</div>
+  </div>
+
+  <div class="main">
+
+    <!-- ADD FORM (now modal, placeholder div kept for compat) -->
+    <div id="add-form" style="display:none"></div>
+
+
+    <!-- MY ROUTES -->
+    <div class="pane" id="pane-myroutes">
+      <div id="my-routes-content"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="pane on" id="pane-dashboard">
+      <div id="warn-banner"></div>
+      <div class="stats" id="stats-grid"></div>
+      <div class="page-head"><div class="page-title" style="color:var(--d-tx)"><i class="ti ti-alert-circle" style="color:var(--d-tx)"></i>Needs attention</div></div>
+      <div id="dash-urgent"></div>
+      <div class="page-head" style="margin-top:1.5rem"><div class="page-title" style="color:var(--w-tx)"><i class="ti ti-clock" style="color:var(--w-tx)"></i>Due this week</div></div>
+      <div id="dash-soon"></div>
+    </div>
+
+    <!-- ROUTES -->
+    <div class="pane" id="pane-routes">
+      <div class="page-head">
+        <div class="page-title"><i class="ti ti-map-2"></i>All routes</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="tech-filter" onchange="renderRoutes()" style="height:34px;font-size:12px;width:auto;min-width:140px"><option value="">All technicians</option></select>
+        </div>
+      </div>
+      <div class="filters" style="margin-bottom:14px">
+        <button class="fb on" onclick="setF('all',this)">All</button>
+        <button class="fb" onclick="setF('overdue',this)">Overdue</button>
+        <button class="fb" onclick="setF('soon',this)">Due soon</button>
+        <button class="fb" onclick="setF('ok',this)">On schedule</button>
+        <button class="fb" onclick="setF('never',this)">Not started</button>
+      </div>
+      <div id="rlist"></div>
+    </div>
+
+
+    <!-- ASSIGN ROUTES -->
+    <div class="pane" id="pane-assignments">
+      <div class="page-head">
+        <div class="page-title"><i class="ti ti-calendar-plus"></i>Assign Routes</div>
+        <button class="btn-green" onclick="openAssignModal()"><i class="ti ti-plus"></i> Schedule a route</button>
+      </div>
+      <div class="banner binfo" id="asgn-banner" style="display:none"></div>
+      <div id="asgn-upcoming"></div>
+      <div style="margin-top:1.5rem">
+        <div class="page-head" style="margin-bottom:10px">
+          <div class="page-title" style="font-size:18px;color:var(--muted)"><i class="ti ti-history" style="color:var(--muted)"></i>Past assignments</div>
+          <button class="btn-sm" onclick="clearPastAssignments()"><i class="ti ti-trash"></i> Clear past</button>
+        </div>
+        <div id="asgn-past"></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="pane" id="pane-schedule">
+      <div class="page-head">
+        <div class="page-title"><i class="ti ti-calendar"></i>Schedule</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="sched-tech" onchange="renderSchedule()" style="height:34px;font-size:12px;width:auto;min-width:140px"><option value="">All technicians</option></select>
+          <select id="sched-days" onchange="renderSchedule()" style="height:34px;font-size:12px;width:auto">
+            <option value="7">Next 7 days</option>
+            <option value="14">Next 14 days</option>
+            <option value="30" selected>Next 30 days</option>
+            <option value="60">Next 60 days</option>
+          </select>
+          <button onclick="exportCSV()"><i class="ti ti-download"></i> CSV</button>
+          <button onclick="printSched()"><i class="ti ti-printer"></i> Print</button>
+        </div>
+      </div>
+      <div class="banner binfo"><i class="ti ti-info-circle"></i>Due dates are automatically bumped to the next workday when they fall on a weekend or US federal holiday. <span class="hol-tag">Holiday adjusted</span> tags show when this happened.</div>
+      <div class="card" style="overflow-x:auto"><div id="sched-body"></div></div>
+      <div class="page-head" style="margin-top:1.5rem">
+        <div class="page-title" style="color:var(--d-tx)"><i class="ti ti-alert-triangle" style="color:var(--d-tx)"></i>Overdue routes</div>
+      </div>
+      <div class="card" style="overflow-x:auto"><div id="overdue-body"></div></div>
+    </div>
+
+    <!-- TECHNICIANS -->
+    <div class="pane" id="pane-techs">
+      <div class="page-head"><div class="page-title"><i class="ti ti-users"></i>Technicians</div></div>
+      <div class="banner binfo"><i class="ti ti-info-circle"></i>All technicians can mark routes done and edit route details. Every change is logged with their name, what changed, and the timestamp — visible in the History tab.</div>
+      <div class="card">
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="fg"><label>Name</label><input type="text" id="new-tech" placeholder="e.g. Jake, Maria, Tyler..."></div>
+          <div style="padding-bottom:1px"><button class="btn-green" onclick="addTech()"><i class="ti ti-plus"></i> Add technician</button></div>
+        </div>
+        <div id="tech-list"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY & CHANGES -->
+    <div class="pane" id="pane-history">
+      <div class="page-head">
+        <div class="page-title"><i class="ti ti-history"></i>History &amp; Change Log</div>
+        <button class="btn-danger" onclick="clearHist()"><i class="ti ti-trash"></i> Clear all</button>
+      </div>
+      <div class="banner binfo"><i class="ti ti-eye"></i>Every route completion and edit is logged here — who did it, what changed, and when.</div>
+      <div id="hlist"></div>
+    </div>
+
+    <!-- SHARE -->
+    <div class="pane" id="pane-share">
+      <div class="page-head"><div class="page-title"><i class="ti ti-share"></i>Share &amp; Team Access</div></div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1.5rem">This is a single HTML file. To give your whole team live shared access, host it free on Netlify Drop. Everyone gets the same URL — any change one person makes, everyone sees instantly.</p>
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Go to <a href="https://netlify.com/drop" target="_blank">netlify.com/drop</a></h3><p>Free, no account required. Works on any browser.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Drag &amp; drop this file</h3><p>Drop <strong>DoubleStrike_RouteTracker.html</strong> onto the page. You'll get a live URL in seconds.</p><div class="share-box">https://your-name.netlify.app</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Share the link with your team</h3><p>Text it to every technician. Works on phone, tablet, or computer.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><h3>Add to home screen (optional)</h3><p>iPhone: Safari → Share → "Add to Home Screen." Android: Menu → "Add to Home Screen." It will look like a real app icon.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content"><h3>Updating the app in the future</h3><p>When you get an updated version of this file, just drag it back onto Netlify. The URL stays the same and your data is always preserved.</p></div></div>
+        <div style="background:var(--w-bg);border:1px solid var(--w-br);border-radius:var(--rs);padding:12px 16px;font-size:13px;color:var(--w-tx);line-height:1.6;margin-top:1rem">
+          <strong>Heads up:</strong> All team members share the same data — routes, history, and change logs. Every edit is tracked by the technician's name, so you can always see who changed what in the History tab.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── HOLIDAY & WORKDAY LOGIC ───────────────────────────────────────────────
+const FIXED_HOLIDAYS = [
+  '01-01', // New Year's Day
+  '07-04', // Independence Day
+  '11-11', // Veterans Day
+  '12-25', // Christmas
+  '12-26', // Day after Christmas
+  '01-02', // Day after New Year's
+];
+
+function nthWeekday(year, month, dow, n) {
+  let d = new Date(year, month, 1), count = 0;
+  while (d.getMonth() === month) {
+    if (d.getDay() === dow) { count++; if (count === n) return new Date(d); }
+    d.setDate(d.getDate() + 1);
+  }
+}
+function lastWeekday(year, month, dow) {
+  let d = new Date(year, month + 1, 0);
+  while (d.getDay() !== dow) d.setDate(d.getDate() - 1);
+  return new Date(d);
+}
+function getFloatingHolidays(year) {
+  const h = [];
+  h.push(nthWeekday(year, 0, 1, 3));   // MLK Day: 3rd Mon Jan
+  h.push(nthWeekday(year, 1, 1, 3));   // Presidents Day: 3rd Mon Feb
+  h.push(lastWeekday(year, 4, 1));     // Memorial Day: last Mon May
+  h.push(nthWeekday(year, 8, 1, 1));   // Labor Day: 1st Mon Sep
+  h.push(nthWeekday(year, 9, 1, 2));   // Columbus Day: 2nd Mon Oct
+  const tg = nthWeekday(year, 10, 4, 4); // Thanksgiving: 4th Thu Nov
+  h.push(tg);
+  if (tg) { const da = new Date(tg); da.setDate(da.getDate()+1); h.push(da); } // Day after TG
+  return h.filter(Boolean);
+}
+function isHoliday(date) {
+  const mmdd = String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+  if (FIXED_HOLIDAYS.includes(mmdd)) return true;
+  return getFloatingHolidays(date.getFullYear()).some(h => h.toDateString() === date.toDateString());
+}
+function isWorkday(date) {
+  const day = date.getDay();
+  return day !== 0 && day !== 6 && !isHoliday(date);
+}
+function nextWorkday(date) {
+  const d = new Date(date); d.setHours(0,0,0,0);
+  while (!isWorkday(d)) d.setDate(d.getDate() + 1);
+  return d;
+}
+function calcNextDue(lastDateStr) {
+  if (!lastDateStr) return null;
+  const raw = new Date(lastDateStr);
+  raw.setDate(raw.getDate() + 28);
+  raw.setHours(0,0,0,0);
+  const adjusted = nextWorkday(raw);
+  const wasAdjusted = adjusted.toDateString() !== raw.toDateString();
+  return { date: adjusted, adjusted: wasAdjusted };
+}
+
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const PRELOADED_ROUTES = [{"name": "Alan Koppenol", "lastDate": "2024-08-15", "notes": "5 stops — Marne/Coopersville MI area\n• Dan Lillibridge 15636 8th, Marne MI — Arrive 8:00 AM\n• Chris Guld 15714 8th Ave, Marne MI — Arrive 8:30 AM\n• Alan Koppenol 18656 64th Ave, Coopersville MI — Arrive 9:45 AM\n• Alan Koppenol 2nd Barn 6096 Wilson St, Coopersville MI\n• Randy Tenbrink 18945 56th Ave, Coopersville MI — Arrive 11:30 AM", "id": 1000, "tech": ""}, {"name": "Bob McKaig", "lastDate": "2024-07-15", "notes": "Depart shop 7:00 AM\n• Bob McKaig — stops listed in Harlan Zimmerman route", "id": 2000, "tech": ""}, {"name": "Brand Dairy", "lastDate": "2024-08-04", "notes": "NOT Tuesday or Thursday. Depart shop 6:00 AM\n• Brand Main Farm 0377 CR 43 Waterloo IN — Arrive 7:00 AM\n• Brand 2nd Farm 0554 CR 41 Waterloo IN\n• Brand 3rd Farm 4495 County Rd 4 Waterloo IN\n• 4 houses", "id": 3000, "tech": ""}, {"name": "Bridgewater Dairy", "lastDate": "2024-07-28", "notes": "4 stops — OH and IN\n• Bridgewater Dairy 14894 CR 8-50 Montpelier OH — Arrive 8:15 AM\n• Oakshade Dairy 15710 CR 14 Lyons OH — Arrive 9:30 AM\n• Chris Weaver's House 15850 CR 14 Lyons OH\n• Roger Yoder 7835 W SR 120 Shipshewana IN — Arrive 12:00 PM", "id": 4000, "tech": ""}, {"name": "Bruce Litwiller", "lastDate": "2024-08-12", "notes": "Hotel stay required. 13 stops — Ithaca MI area\n• Bruce Litwiller 3692 W Hayes Rd, Ithaca MI — Arrive 7:15 AM\n• Peter & Peters Dairy 3746 S Alger Rd, Ithaca MI — Arrive 9:00 AM\n• Lisa Yoder 4465 E Fillmore Rd, Ithaca MI — Arrive 10:00 AM\n• Brian Toews 4489 Johnson Rd, Ithaca MI — Arrive 10:30 AM\n• Joe Ensz Farm 1st place east of house — Arrive 11:30 AM\n• Joe Ensz House 4652 Hayes Rd, Middleton MI\n• Ryan Litwiller 6611 Johnson Rd, Middleton MI — Arrive 12:45 PM\n• Thomas Cook Farm 11811 E Dexter Trl, Westphalia MI — Arrive 1:30 PM\n• Thomas Cook House 11454 E Parks Rd, Pewamo MI\n• Bill Martin 10064 Kimball Rd, Pewamo MI — Arrive 3:00 PM\n• Theis Farms 9735 Jason Rd, Fowler MI — Arrive 3:30 PM\n• Gary Thelen 10600 W Pratt Rd, Saint Johns MI — Arrive 4:30 PM", "id": 5000, "tech": ""}, {"name": "Clark Cook", "lastDate": "2024-08-14", "notes": "10 stops — Ortonville/Snover MI area\n• Clark Cook 2950 E Seymour Lake Rd, Ortonville MI — Arrive 10:00 AM\n• John Brendel 6026 Lake Pleasant Rd, North Branch MI — Arrive 11:30 AM\n• Dwight Zimmerman Farm 1698 Hadley Rd, Decker MI — Arrive 12:30 PM\n• Dwight Zimmerman House 1580 Hadley Rd, Decker MI\n• Paul L Zimmerman 3683 Leslie Rd, Decker MI — Arrive 2:00 PM\n• Allen Kauffman 3943 Argyle Rd, Snover MI — Arrive 3:00 PM\n• Joseph Kurtz 4335 Pringle Rd, Snover MI — Arrive 3:30 PM\n• Raymond Byler 3125 Huron Line Rd, Cass City MI — Arrive 4:00 PM\n• Daniel Byler 3173 Huron Line Rd, Cass City MI — Arrive 4:30 PM\n• Joe Miller 4555 Canboro Rd, Owendale MI — Arrive 5:00 PM", "id": 6000, "tech": ""}, {"name": "Daniel Dykstra", "lastDate": "2024-08-18", "notes": "8 stops — Wayland/Hopkins MI\n• Doug Larson 3119 2nd St, Wayland MI\n• Darwin Huff 3840 16th St, Wayland MI — Arrive 8:30 AM\n• Sue Ribbens 3883 16th St, Wayland MI — Arrive 9:00 AM\n• Charles Wamhoff 2080 130th Ave, Hopkins MI — Arrive 9:45 AM\n• John & Marty Ybema 2846 16th St, Hopkins MI — Arrive 10:45 AM\n• Melvin Puschel 1801 122nd Ave, Hopkins MI\n• Vliestra Dairy Farm 5398 Ravine Rd, Kalamazoo MI — Arrive 1:00 PM\n• Jim Hibbard 24362 Airline Rd, Sturgis MI", "id": 7000, "tech": ""}, {"name": "Don Zimmerman", "lastDate": "2024-08-20", "notes": "12 stops — Goshen/Shipshewana IN. Depart 6:15 AM\n• Don Zimmerman 59373 CR 29 Goshen IN — Arrive 6:30 AM\n• Don Zimmerman Steer Barn\n• Craig Blough 57446 CR 29 Goshen IN — Arrive 8:15 AM\n• Brad Hooley 14385 CR 22 Goshen IN — Arrive 8:30 AM\n• Jerry C Slabach 4450 N 1000 W Shipshewana IN — Arrive 9:30 AM (doors and blocks of house)\n• Wayne Slabach 4425 N 1000 W Shipshewana IN — Arrive 9:45 AM\n• Mike Slabach 4375 N 1000 W Shipshewana — Arrive 10:00 AM\n• Nathan Yoder 3940 N 1150 W Shipshewana IN — Arrive 10:30 AM (only dog kennel)\n• Sam Miller 1590 N 1150 W Middlebury — Arrive 11:15 AM\n• Marlin Schmucker 1785 N 675 W Shipshewana IN — Arrive 11:45 AM\n• Jacob Lantz 5070 W SR 120 Shipshewana IN", "id": 8000, "tech": ""}, {"name": "Faron Frey", "lastDate": "2024-07-29", "notes": "7 stops — Goshen/Middlebury IN\n• Faron Frey 14597 CR 40 Goshen IN — Arrive 7:00 AM\n• Thomas Bontrager 63666 CR 37 Goshen IN — Arrive 7:30 AM\n• Nate Hochstetler 13962 Shavano Peak Dr, Middlebury IN — Arrive 8:15 AM\n• Donna McCarty 13325 Cedar Creek Heights, Middlebury IN — Arrive 8:30 AM\n• Vernon Mullet 13865 US 20 Middlebury IN (collect check) — Arrive 8:45 AM\n• Merle Mullet 57520 CR 35 Middlebury IN — Arrive 9:00 AM\n• Austin Thomas 13048 CR 20 Middlebury IN — Arrive 9:30 AM", "id": 9000, "tech": ""}, {"name": "George Ruzick", "lastDate": "2024-08-21", "notes": "5 stops — Mattawan/Paw Paw MI\n• Bullseye Marketplace — Arrive 7:00 AM\n• George Ruzick Barns 54956 Root Rd, Mattawan MI — Arrive 9:00 AM\n• George Ruzick House 54956 Root Rd (also around pool, brown house north, dead end)\n• Tim Hood 41488 CR 358 Paw Paw MI — Arrive 10:45 AM\n• Tyler Stutzman 59551 White Temple Rd, Vandalia MI — Arrive 1:15 PM", "id": 10000, "tech": ""}, {"name": "Harlan Zimmerman", "lastDate": "2024-08-05", "notes": "10 stops — Argos/Logansport IN area. Depart 6:00 AM\n• Max & Carrie Bollenbacher 19265 Maple Rd, Argos IN — Arrive 7:00 AM\n• Bob McKaig 2nd Place 1286 N US Hwy 35, Logansport IN\n• Bob McKaig Main Farm 1212 N US Hwy 35, Logansport IN — Arrive 9:00 AM\n• Rueban Root 8783 N CR 800 E, Twelve Mile IN — Arrive 10:30 AM\n• Harlan Zimmerman 1137 Birmingham Rd, Macy IN — Arrive 11:15 AM\n• Randy Griffey 8619 N 500 E Denver IN — Arrive 12:15 PM\n• Harlan Zimmerman 12235 W 800 S Akron IN — Arrive 1:30 PM\n• Fred Beer 9194 N Orn Rd, Milford IN\n• Marla Stookey 7653 N 250 W Milford IN", "id": 11000, "tech": ""}, {"name": "Jack Hosford", "lastDate": "2024-06-26", "notes": "8 stops — Wawaka/Albion IN. Depart 6:00 AM\n• Jack Hosford Main Farm 6566 N 200 W Wawaka IN — Arrive 6:30 AM\n• Hosford 2nd Farm\n• Hosford 3rd Farm\n• Duane Stohlman 1771 E 175 N Albion IN — Arrive 9:30 AM\n• Ryan Carmien 1706 N 225 E Albion IN — Arrive 10:00 AM\n• Glendon Yoder 464 W Stones Hill Rd, Ligonier IN\n• Travis Stohlman 8584 W 1000 N Ligonier IN — Arrive 11:45 AM\n• Marlin Bontrager 2084 W 1150 N Rome City IN", "id": 12000, "tech": ""}, {"name": "Jeff Lenhart", "lastDate": "2024-09-24", "notes": "7 stops — Dorr/Byron Center MI\n• Walnutdale Farms 2nd Farm 4677 32nd St, Dorr MI — Arrive 7:00 AM\n• Jeffrey Lenhart 4516 24th St, Dorr MI — Arrive 8:00 AM\n• Tom Cooke 2060 144th Ave, Dorr MI — Arrive 9:00 AM\n• Tom Cooke Farm (1st road east then 1/4 mile south on 20th St)\n• Donice Williams 2050 144th Ave, Dorr MI — Arrive 11:00 AM\n• Doug Huff 4722 18th St, Byron Center MI — Arrive 11:30 AM\n• Walnutdale Farms 4309 14th St, Wayland MI (calf hutches 1/4 mile south)", "id": 13000, "tech": ""}, {"name": "Jim Grabowski", "lastDate": "2024-08-22", "notes": "8 stops — Bremen/South Bend IN. Depart 6:15 AM\n• Jim Grabowski 65550 Gumwood Rd, Bremen IN — Arrive 7:00 AM\n• DJ Reed 14750 New Rd, Mishawaka IN — Arrive 8:45 AM\n• Matt Minix 64601 Fir Rd, Bremen IN — Arrive 9:30 AM\n• Randy Grabowski 18681 Osborne Rd, Lakeville IN — Arrive 10:30 AM\n• Kyle Mason 19550 Osborne Rd, Lakeville IN — Arrive 11:00 AM\n• Tom Lindenman Jr 61051 Ironwood Rd, South Bend IN — Arrive 11:15 AM\n• Brad Thompson 61650 Hawthorne, South Bend IN — Arrive 11:30 AM", "id": 14000, "tech": ""}, {"name": "Jim Wenger", "lastDate": "2024-08-28", "notes": "9 stops — Bluffton/Berne/Warren IN\n• Jim Wenger 2254 SR 301 Bluffton IN — Arrive 8:00 AM\n• Jim Wenger House 2787 SR 301 Bluffton IN\n• Tim Engle 5639 E 550 S Bluffton IN\n• Curt Sprunger 170 W 500 S Berne IN — Arrive 9:00 AM\n• Lucas Jones 610 W 1000 S Warren IN — Arrive 10:00 AM\n• Katy Roberts 3320 W 700 S Warren IN — Arrive 11:00 AM\n• Marty Stoler 755 S 100 W Bluffton IN — Arrive 12:00 PM\n• Tia Jackson 7072 W 200 S Andrews IN\n• Steve Blessing 9534 Arcola Rd, Fort Wayne IN — Arrive 1:30 PM", "id": 15000, "tech": ""}, {"name": "Joel Vannoord", "lastDate": "2024-08-27", "notes": "10 stops — Zeeland/Holland MI. Depart 6:00 AM\n• Joel Vannoord 118 44th Ave, Zeeland MI — Arrive 7:45 AM\n• Ruth Vanrhee 3401 24th Ave, Hudsonville MI — Arrive 8:30 AM\n• Dennis Raterink 2084 72nd Ave, Zeeland MI — Arrive 9:15 AM\n• Brian Raak 12991 Port Sheldon St, Holland MI — Arrive 10:00 AM\n• Jim Raak 12330 New Holland St, Holland MI — Arrive 10:30 AM\n• John Nienhuis 9966 Van Buren St, Zeeland MI\n• Andy Niehuis 9347 Tyler St, Zeeland MI — Arrive 11:00 AM\n• Andy Niehuis 2nd Barn\n• Paul Meyer 7692 Kalamazoo Ave, Byron Center MI — Arrive 12:30 PM", "id": 16000, "tech": ""}, {"name": "John Bader", "lastDate": "2024-08-14", "notes": "8 stops — Durand/Snover MI\n• Ed Braid 3142 Newburg Rd, Durand MI — Arrive 10:00 AM\n• Brian Begley 850 E Frenchline Rd, Sandusky MI — Arrive 1:00 PM\n• Kenneth Zimmerman 381 Freiberger Rd, Sandusky MI — Arrive 2:00 PM\n• Darrell Zimmerman 800 Arnold Rd, Snover MI — Arrive 2:30 PM\n• Verlin Martin Son\n• Verlin Martin 1534 S Germania Rd, Snover MI — Arrive 4:00 PM\n• Marcus Ramer 3990 Wheatland Rd, Snover MI — Arrive 5:00 PM\n• John Bader 1196 W Harrington Rd, Peck MI — Arrive 5:45 PM", "id": 17000, "tech": ""}, {"name": "John Sanders", "lastDate": "2024-08-28", "notes": "19 stops — Chesterton IN through IL. Depart 6:30 AM\n• John Sanders 3 E 900 N Chesterton IN — Arrive 7:00 AM\n• Katie Smith 411 Sunnybrooke Ct, Chesterton IN — Arrive 8:00 AM\n• Luke Benjamin 31816 US-45 Peotone IL\n• David Bettenhausen 11500 W Joliet Rd, Peotone IL — Arrive 9:00 AM\n• Tom O'Brian 1625 S 18000 W Rd, Reddick IL — Arrive 10:45 AM\n• Mark Regis 17743 W 2000 S Rd, Reddick IL — Arrive 11:15 AM\n• Jay Richie 27955 N 3600 E Rd, Buckingham IL — Arrive 11:45 AM\n• Halpin Son's House 19722 W 5500 S Rd, Buckingham IL\n• William Vanwassenhove 19430 W 6000 S Rd, Cabery IL — 11:45 AM\n• Aaron Cox 7050 S 16000 W Rd, Buckingham IL — Arrive 12:15 PM\n• Halpin's Daughter 3356 N 100 E Rd, Herscher IL\n• Bill Masching 25526 N 3300 E Rd, Cabery IL — Arrive 1:30 PM\n• Duane Kiesewetter 27075 E 1900 N Rd, Saunemin IL — Arrive 2:00 PM\n• Dan O'Brian 28295 N 3300 E Rd, Dwight IL\n• George Halpin Home 1226 E 3200 N Rd, Cullom IL — Arrive 3:30 PM\n• Halpin 2nd Barn 3346 N 1600 E Kempton IL\n• Halpin 3rd Barn 3335 N 1600 E Kempton IL\n• Dustin Wright 10736 W 1000 S Rd, Bonfield IL", "id": 18000, "tech": ""}, {"name": "Keith Hanenburg", "lastDate": "2024-09-18", "notes": "Hotel stay required. 7 stops — Coopersville/Portage MI\n• Kathy Walt 16269 80th Ave, Coopersville MI — Arrive 9:00 AM\n• Ed Alt 14740 60th Ave, Coopersville MI — Arrive 9:45 AM\n• Nick Inthout 6299 76th St, Caledonia MI — Arrive 10:30 AM\n• Doug Larson 3119 2nd St, Wayland MI — Arrive 11:00 AM\n• Melvin Puschel 1801 122nd Ave, Hopkins MI — Arrive 12:00 PM\n• Julie Parker 8215 S Sprinkle Rd, Portage MI — Arrive 1:30 PM\n• Daniel Kauffman 1650 W Cloverdale Rd, Dowling MI — Arrive 3:00 PM", "id": 19000, "tech": ""}, {"name": "Kliene Dairy", "lastDate": "2024-08-29", "notes": "Hotel stay required. 5 stops — Cedar Lake/South Bend IN\n• KFM/Safelite — Arrive 8:00 AM\n• Kliene Dairy 11315 Parrish Ave, Cedar Lake IN — Arrive 12:30 PM\n• Howkinson Farm 14517 Parrish Ave, Cedar Lake IN — Arrive 1:15 PM\n• Jason Hix 1434 Colfax Ave, South Bend IN — Arrive 4:00 PM\n• Jaron Bontrager 62100 Elm Rd, Mishawaka IN", "id": 20000, "tech": ""}, {"name": "Lester Shirk", "lastDate": "2024-08-11", "notes": "MONDAYS ONLY. 15 stops — Goshen/Nappanee IN. Depart 6:30 AM\n• Lester Shirk 63329 CR 15 Goshen IN — Arrive 6:30 AM\n• Manual Martin 22772 CR 36 Goshen IN — Arrive 6:45 AM\n• Roger Schrock 61602 CR 11 Goshen IN — Arrive 7:15 AM\n• David Borntreger 30575 CR 50 Nappanee IN — Arrive 8:45 AM\n• Merle D Hostetler 29172 CR 50 Nappanee IN — Arrive 9:15 AM\n• Rod Kemp Office\n• Jamie Miller 28602 CR 50 Nappanee — Arrive 10:00 AM\n• Lonnie Kauffman 26809 CR 50 Nappanee IN — Arrive 10:45 AM\n• Rod Kemp 27816 CR 48 Nappanee IN — Arrive 11:30 AM\n• Marcus Miller 9682 W 1150 N Nappanee IN — Arrive 12:00 PM\n• Marilyn Miller 9725 N SR 19 Nappanee IN — Arrive 12:30 PM\n• Fred Beer 9194 N Orn Rd, Milford IN — Arrive 1:00 PM\n• Marla Stookey 7653 N 250 W Milford IN — Arrive 2:00 PM\n• Nelson Hoover 60545 CR 11 Goshen IN", "id": 21000, "tech": ""}, {"name": "Matt Gramer", "lastDate": "2024-08-15", "notes": "Hotel stay required. 7 stops — Fenton/Linden MI\n• Matt Gramer 6020 Bennett Lake Rd, Fenton MI — Arrive 7:30 AM\n• Gramer 2nd Farm 4481 Cohoctah Rd, Linden MI\n• Scott Bontekoa 9509 Argentine Rd, Linden MI — Arrive 9:00 AM\n• Bontekoa 2nd Farm 5354 Center Rd, Linden MI\n• Brad Ritter 13542 New Lothrop Rd, Byron MI — Arrive 10:45 AM\n• Jennifer Hitchcook 409 Elliott Rd, Fowlerville MI — Arrive 12:00 PM\n• Jeff Minnis 1868 Harper Rd, Mason MI — Arrive 2:45 PM", "id": 22000, "tech": ""}, {"name": "Max Bollenbacher", "lastDate": "2024-06-12", "notes": "Depart shop 5:30 AM\n• Max Bollenbacher — Argos IN area (see Harlan Zimmerman route for Bollenbacher stop details)", "id": 23000, "tech": ""}, {"name": "Mervin Graber", "lastDate": "2024-08-22", "notes": "11 stops — Grabill IN / Sherwood OH\n• Lynn Smucker 18441 Ward Rd, Woodburn IN\n• Leroy Smucker 18416 Ward Rd, Woodburn IN\n• Mary Lou Steury 13613 Notestine Rd, Grabill IN\n• Mervin Graber 12009 Witmer Rd, Grabill IN — Arrive 8:00 AM\n• Allen Graber 18110 Springfield Center Rd, Grabill IN — Arrive 9:45 AM\n• Anna Mary Lengacher 14436 Spencerville Rd, Grabill IN — Arrive 10:45 AM\n• Lydia Wittmer 6820 CR 75 Spencerville IN — Arrive 12:00 PM\n• Vander Made 1st Farm 11314 McCavit Rd, Sherwood OH — Arrive 12:45 PM\n• Vander Made 2nd Farm 11527 McCavit Rd, Sherwood OH (mosquitoes)\n• 11455 McCavit Rd, Sherwood OH (mosquitoes)", "id": 24000, "tech": ""}, {"name": "Milky Way Dairy", "lastDate": "2024-08-19", "notes": "11 stops — New Paris/Goshen IN\n• Milky Way Dairy 69488 CR 117 New Paris IN — Arrive 8:00 AM\n• Larry Weaver 25424 CR 38 Goshen IN — Arrive 9:00 AM\n• Paul Farm 22844 CR 32 Goshen IN\n• Merlin Weaver 25740 CR 138 Goshen IN — Arrive 10:00 AM\n• Clair Weaver 26108 CR 40 Goshen IN — Arrive 10:45 AM\n• Steven Weaver 65288 CR 11 Goshen IN — Arrive 11:00 AM\n• Nolt Farm 28355 CR 38 Goshen IN\n• Allen Martin 65612 CR 13 Goshen IN\n• Adrian Martin 65135 CR 9 Goshen IN (use Alpine in dog barn)\n• John Adam 15463 CR 46 Goshen IN\n• Leon Miller 64713 CR 33 Goshen IN", "id": 25000, "tech": ""}, {"name": "Millersburg & Topeka", "lastDate": "2024-08-20", "notes": "14 stops — Millersburg/Topeka/Lagrange IN\n• Mahlon Bontrager 11510 W 400 S Millersburg — Arrive 7:00 AM\n• Danny Fry 5495 S 1125 W Millersburg IN — Arrive 9:00 AM\n• Dewayne Chupp 10355 CR 40 Millersburg IN — Arrive 9:30 AM\n• Delbert Chupp\n• Keith Kauffman 10695 W 700 S Millersburg IN\n• Larry Mast 7370 S 1100 W Millersburg IN\n• Richard Frey 6785 S 1000 W Topeka IN — Arrive 10:15 AM\n• Dale Bontrager 11570 W 600 S Millersburg IN — Arrive 10:45 AM\n• John Bontrager 11750 W 600 S Millersburg IN — Arrive 11:15 AM\n• Raymond Lambright 5220 W 500 S Topeka IN\n• Arlin Lambright 1640 W 350 S Lagrange IN\n• Earnest Schrock 3650 S 150 W Lagrange IN\n• David Miller 1645 W 700 S Wolcottville IN\n• Glen Yoder Jr 5670 W 300 S Topeka IN", "id": 26000, "tech": ""}, {"name": "Noah Schwartz", "lastDate": "2024-08-06", "notes": "10 stops — New Haven/Grabill/Spencerville IN. Depart 6:00 AM\n• John Lengacher 6914 Milan Center Rd, New Haven IN — Arrive 7:00 AM\n• Martha Schwartz 8112 Ricker Rd, Grabill IN — Arrive 7:30 AM\n• Joann Lengacher 12711 IN-37, Grabill IN — Arrive 8:15 AM\n• Steve Miller 16016 Trammel Rd, Grabill IN — Arrive 9:00 AM\n• Steve Miller Shop\n• Elizabeth Graber 16909 Campbell Rd, Spencerville IN — Arrive 10:15 AM\n• Rose Mary Graber 17528 Cuba Rd, Spencerville IN — Arrive 12:00 PM\n• Menno Lengacher 18035 Cuba Rd, Spencerville IN — Arrive 12:45 PM\n• Dennis Schmucker 5153 CR 68 Spencerville IN — Arrive 1:45 PM\n• Joe Schmucker 5037 CR 68 Spencerville IN — Arrive 2:00 PM", "id": 27000, "tech": ""}, {"name": "P & H Farms", "lastDate": "2024-08-11", "notes": "Hotel stay required. 13 stops — Eagle/Westphalia MI\n• P & H Farms 14560 W Herbison Rd, Eagle MI — Arrive 7:30 AM\n• Connie Hengesbach 14736 W Herbison Rd, Eagle MI\n• Brent Hoppes Farm 11666 Barnes Rd, Portland MI — Arrive 8:15 AM\n• Brent Hoppes 2nd Farm 1021 Looking Glass Ave, Portland MI\n• Troy Tahvonen 8406 Goodwin Rd, Lyons MI — Arrive 9:00 AM\n• Larry Nurenburg 10602 E David Hwy, Pewamo MI — Arrive 9:30 AM\n• Jeff Smith Farm 11490 E David Hwy, Westphalia MI — Arrive 10:00 AM\n• Jeff Smith House 11384 E David Hwy, Westphalia MI\n• Bill Martin 2nd Farm 6466 S Johns Rd, Westphalia MI\n• Nurenberg Farms 2409 S Spaulding Rd, Westphalia MI — Arrive 11:00 AM\n• Matt Fedewa 11285 E Taft Rd, Westphalia MI — Arrive 11:30 AM\n• Dan Fedewa 15100 W Taft Rd, Westphalia MI\n• Karl Doezema 5078 Jackson Rd, Saranac MI — Arrive 1:30 PM", "id": 28000, "tech": ""}, {"name": "Paul Schmucker", "lastDate": "2024-08-01", "notes": "9 stops — Grabill/New Haven/Woodburn IN. Depart 6:00 AM\n• Paul Schmucker 11902 Notestine Rd, Grabill IN — Arrive 7:30 AM\n• Jacob Schmucker 11906 Notestine Rd, Grabill IN — Arrive 7:45 AM\n• Elden Lengacher 13934 Irving Rd, New Haven IN — Arrive 8:15 AM\n• Louis Delagrange 5210 Bruick Rd, New Haven IN — Arrive 8:45 AM\n• Kenosha Schmucker 13612 Bremer Rd, New Haven IN — Arrive 9:15 AM\n• Marilyn Lengacher 16134 Old US-24, Woodburn IN — Arrive 9:45 AM\n• Ruth Ann Brenneman 17105 Darling Rd, Woodburn IN — Arrive 11:45 AM\n• Alva & Laura Graber 19627 Notestine Rd, Woodburn IN — Arrive 12:00 PM\n• Dennis & Leora Schmucker 11435 SR 101 Harlan IN — Arrive 12:15 PM", "id": 29000, "tech": ""}, {"name": "Reed Dairy", "lastDate": "2024-08-13", "notes": "Hotel stay required. 12 stops — New Lothrop/Owosso/Saint Johns MI\n• Ben Burtch 7668 Henderson Rd, New Lothrop MI — Arrive 6:00 AM\n• Katrina Burtch 7301 E Henderson Rd, New Lothrop MI — Arrive 6:30 AM\n• Tony Sylvas 7296 E Henderson Rd, New Lothrop MI — Arrive 7:00 AM\n• Jennifer Zacharda 1230 W Garrison Rd, Owosso MI — Arrive 8:00 AM\n• Reed Dairy 4637 W Mason Rd, Owosso MI — Arrive 9:00 AM\n• Shelly Allen 6514 W Cronk Rd, Owosso MI — Arrive 10:00 AM\n• Steve Schneider 7864 Dexter Trl, Saint Johns MI — Arrive 11:30 AM\n• D&M Schrader House 7442 Dexter Trl, Saint Johns MI\n• D&M Schrader Farm 8081 W Pratt Rd, Saint Johns MI — Arrive 12:00 PM\n• Marshall Main Farm — Arrive 2:30 PM\n• Marshall Farms 8615 E Cannonsville Rd, Vestaburg MI\n• John Yoder 8920 N Tallman Rd, Fowler MI (Spring and Fall only) — Arrive 3:45 PM", "id": 30000, "tech": ""}, {"name": "Roland's Processing", "lastDate": "2024-07-21", "notes": "14 stops — Nappanee/Goshen/Elkhart IN\n• Andrew Ramer\n• Roland's Processing 72155 CR 15 Nappanee IN — Arrive 7:00 AM\n• Roland Martin 68417 CR 15 New Paris IN — Arrive 7:15 AM\n• Randy Cripe 601 Bungalow Dr, Nappanee IN\n• Marcus Miller 9682 W 1050 N Nappanee IN\n• Nor-Bert Farms 7083 1B Rd, Bremen IN — Arrive 8:45 AM\n• Joe Royer 62159 Beech Rd, Mishawaka IN — Arrive 9:00 AM\n• OEC Dairy 30650 County Rd 30 Elkhart IN — Arrive 10:30 AM\n• Harvey Martin 24454 CR 142 Goshen IN — Arrive 11:30 AM\n• Rodney Martin 22799 CR 142 Goshen IN — Arrive 12:00 PM\n• Steve Landis 65868 CR 21 Goshen IN — Arrive 12:30 PM\n• Jesse Ramer 28239 CR 26 Elkhart IN (billing address different) — Arrive 1:45 PM\n• Kevin Martin 21918 SR 119 Goshen IN — Arrive 2:30 PM\n• Larry Martin 22220 SR 119 Goshen IN — Arrive 3:00 PM", "id": 31000, "tech": ""}, {"name": "Schaendorf Dairy", "lastDate": "2024-09-02", "notes": "5 stops — Allegan/Hopkins MI. Depart 6:00 AM\n• Schaendorf Main Farm 2730 130th Ave, Allegan MI — Arrive 8:00 AM\n• Schaendorf House and Barn (1st place west of Feedlot)\n• Schaendorf Feedlot 2518 130th Ave, Hopkins MI\n• Schaendorf Unit #2 2748 30th St, Allegan MI — Arrive 12:45 PM\n• Victor Puschel 2713 128th Ave, Allegan MI (July & August only) — Arrive 1:30 PM", "id": 32000, "tech": ""}, {"name": "Schmucker's Produce", "lastDate": "2024-09-23", "notes": "11 stops — New Haven/Grabill/Woodburn IN. Depart 5:45 AM\n• Schmucker's Produce 12815 Doty Rd, New Haven IN — Arrive 7:00 AM\n• Jess & Julie Schmucker 7121 Ricker Rd, New Haven IN — Arrive 8:30 AM\n• Martin Schmucker 12020 Roth Rd, Grabill IN — Arrive 9:00 AM\n• Jessie Zehr 14425 Antwerp Rd, Grabill IN — Arrive 9:30 AM\n• Joe Zehr 14408 Antwerp Rd, Grabill IN — Arrive 10:00 AM\n• John Zehr 14550 Antwerp Rd, Grabill IN — Arrive 10:30 AM\n• Loretta Miller 13002 Page Rd, Grabill IN\n• Allen County Fellowship Church 9735 Thimlar Rd, New Haven IN\n• Martin Schmucker 22427 Ward Rd, Woodburn IN\n• Daniel Lengacher 13218 Springfield Ctr Rd, Grabill IN — Arrive 11:00 AM\n• Reuban Graber 16421 Boger Rd, Spencerville IN", "id": 33000, "tech": ""}, {"name": "Shipshewana", "lastDate": "2024-07-22", "notes": "9 stops — Goshen/Shipshewana/Middlebury IN\n• Levi Yoder 12478 County Road 34 Goshen IN — Arrive 7:00 AM\n• Harley Bontrager 11865 W 300 S Shipshewana IN\n• Larry Yoder 4165 N 500 W Shipshewana IN — Arrive 9:00 AM\n• Orvin Miller 1570 W 600 N Howe IN — Arrive 9:30 AM\n• Merle Stotzlfus 2275 N 925 W Shipshewana IN (May + Aug only) — Arrive 10:00 AM\n• Daryl Lehman 3925 N 850 W Shipshewana IN — Arrive 10:30 AM\n• Dale Bontrager 10640 W 750 N Shipshewana IN — Arrive 11:30 AM\n• Ruth Diaz 12013 US 20 Middlebury IN — Arrive 12:00 PM\n• Marys Pletcher 60281 CR 39 Middlebury IN", "id": 34000, "tech": ""}, {"name": "Steve Metzger", "lastDate": "2024-08-07", "notes": "10 stops — South Whitley/Claypool/North Manchester IN. Depart 6:00 AM\n• Metzger 9820 W 450 S South Whitley IN\n• Metzger 9300 W 500 S South Whitley IN\n• Metzger Main Farm 11397 S 400 E Claypool IN — Arrive 8:00 AM\n• Metzger 1st Place South of Main Farm\n• Darrell Penrod House 11264 N 500 E North Manchester IN — Arrive 10:00 AM\n• Darrell Penrod 5302 E 1300 N North Manchester IN\n• Craig Hufford 10893 N 400 E North Manchester IN — Arrive 11:00 AM\n• Ryan Donaldson (Dad) 4906 W 700 N Roann IN — Arrive 12:00 PM\n• Ryan Donaldson House and Barns off of 15\n• Todd Martin 8347 S CR 775 W Claypool IN — Arrive 1:45 PM", "id": 35000, "tech": ""}, {"name": "Rick Otte", "lastDate": "2024-08-27", "notes": "8 stops — Yorkshire/Maria Stein/Fort Recovery OH. Depart 6:00 AM\n• Rick Otte 1st Barn 14804 OH-716 Yorkshire OH — Arrive 8:30 AM\n• Rick Otte 2nd Barn 8478 Houschilt Rd, Yorkshire OH — Arrive 9:00 AM\n• Rick Otte Main Farm 195 Cassella-Montezuma Rd, Maria Stein OH — Arrive 9:45 AM\n• Ted Dirksen 591 Cassella-Montezuma Rd, Maria Stein OH\n• Mullenkemp Dairy Calf Barn (Corner of Light Rd & SR 49, spray bedding for fleas)\n• Tom's House (1st house south of calf barn — porch, garage)\n• Mullenkemp Dairy 13660 Light Rd, Fort Recovery OH — Arrive 12:00 PM\n• House on Main Dairy (garage, between garage & house, front bushes and patio)", "id": 36000, "tech": ""}, {"name": "Tim Organ", "lastDate": "2024-07-17", "notes": "12 stops — Sand Lake/Coopersville/Portage MI. Depart 6:00 AM\n• Tim Organ 17818 Algoma Ave, Sand Lake MI — Arrive 8:00 AM\n• Joe Millet 1330 Canada Rd, Bailey MI — Arrive 8:30 AM\n• Michelle Salinas 2240 Shaw Rd, Ravenna MI — Arrive 9:30 AM\n• Kathy Walt 16269 80th Ave, Coopersville MI — Arrive 10:45 AM\n• Rob Cordes 1466 7 Mile Rd NW, Comstock Park MI — Arrive 11:15 AM\n• Clarence Cordes 4476 Bristol Ave NW, Comstock Park MI — Arrive 11:45 AM\n• Chris Fennema 4035 S Rolling Ridge Dr, Wayland MI — Arrive 12:30 PM\n• Nick Inthout 6299 76th St, Caledonia MI — Arrive 1:00 PM\n• Joel Quist 400 142nd Ave, Caledonia MI — Arrive 1:30 PM\n• Julie Parker 8215 S Sprinkle Rd, Portage MI — Arrive 2:00 PM\n• Daniel Kauffman 1650 W Cloverdale Rd, Dowling MI — Arrive 3:30 PM", "id": 37000, "tech": ""}, {"name": "Todd Martin", "lastDate": "2024-08-27", "notes": "4 stops — Claypool/Goshen IN. Depart 6:00 AM\n• Todd Martin 8347 S CR 775 W Claypool IN — Arrive 7:00 AM\n• Todd Martin Extra Barn\n• Larry Martin 22220 St Rd 119 Goshen IN — Arrive 1:15 PM\n• Martin Vue Farms 21918 SR 119 Goshen IN — Arrive 2:00 PM", "id": 38000, "tech": ""}];
+const CYCLE = 28;
+let routes = [], hist = [], techs = [], assignments = [], af = 'all';
+let currentTech = ''; // who is currently using the app
+
+// ─── ROUTE SHEET (View Route) ──────────────────────────────────────────────
+function parseStops(notes) {
+  if (!notes) return [];
+  return notes.split('\n').map(line => line.trim()).filter(l => l && !l.startsWith('//'));
+}
+
+function parseStopLine(line) {
+  // Extract arrival time if present
+  const timeMatch = line.match(/(?:Arrive|Depart)[^\d]*(\d+:\d+\s*(?:AM|PM))/i);
+  const time = timeMatch ? timeMatch[1] : null;
+  // Clean bullet characters
+  const clean = line.replace(/^[•\-\*]+\s*/, '').replace(/(?:Arrive|Depart)[^\d]*\d+:\d+\s*(?:AM|PM)/i, '').trim();
+  // Split name from address (address usually has numbers + road/ave/etc)
+  const addrMatch = clean.match(/^([^0-9]+?)\s+(\d+.+)$/);
+  const name = addrMatch ? addrMatch[1].trim() : clean;
+  const addr = addrMatch ? addrMatch[2].trim() : '';
+  // Detect flags like MONDAYS, hotel, special notes
+  const flags = [];
+  if (/monday/i.test(line)) flags.push('Mondays only');
+  if (/hotel/i.test(line)) flags.push('Hotel required');
+  if (/collect check/i.test(line)) flags.push('Collect check');
+  if (/only dog kennel/i.test(line)) flags.push('Dog kennel only');
+  if (/spring.*fall|fall.*spring/i.test(line)) flags.push('Spring & Fall only');
+  if (/not tuesday|not thursday/i.test(line)) flags.push('Not Tue/Thu');
+  if (/mosquito/i.test(line)) flags.push('Mosquito treatment');
+  if (/flea/i.test(line)) flags.push('Flea treatment');
+  return { name, addr, time, flags };
+}
+
+function viewRoute(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+  const nd = calcNextDue(r.lastDate);
+  const st = status(r);
+  const statusColors = {
+    overdue: 'color:var(--d-tx);background:var(--d-bg);border:1px solid var(--d-br)',
+    soon:    'color:var(--w-tx);background:var(--w-bg);border:1px solid var(--w-br)',
+    ok:      'color:var(--s-tx);background:var(--s-bg);border:1px solid var(--s-br)',
+    never:   'color:var(--gray-600);background:var(--gray-100);border:1px solid var(--gray-200)'
+  };
+  const statusLabels = {
+    overdue: '⚠ Overdue ' + (days(r.lastDate) - 28) + ' days',
+    soon:    '⏰ ' + dueInLabel(r),
+    ok:      '✓ ' + dueInLabel(r),
+    never:   'Not yet started'
+  };
+
+  const stops = parseStops(r.notes);
+  let stopNum = 0;
+  const stopsHTML = stops.map(line => {
+    if (!line.startsWith('•')) {
+      // Section header line (e.g. "Hotel stay required", "Depart shop 6:00 AM")
+      return `<div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;padding:10px 0 4px;">${line}</div>`;
+    }
+    stopNum++;
+    const s = parseStopLine(line);
+    return `<div class="stop-row">
+      <div class="stop-num">${stopNum}</div>
+      <div style="flex:1;min-width:0">
+        <div class="stop-name">${s.name}</div>
+        ${s.addr ? `<div class="stop-addr"><i class="ti ti-map-pin" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>${s.addr}</div>` : ''}
+        ${s.flags.map(f => `<span class="stop-flag">${f}</span>`).join(' ')}
+      </div>
+      ${s.time ? `<div class="stop-time"><i class="ti ti-clock" style="font-size:11px;vertical-align:-1px;margin-right:2px"></i>${s.time}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'route-modal';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-header no-print">
+        <div>
+          <div class="modal-title">${r.name}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">
+            ${tname(r.tech) ? '<i class="ti ti-user" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>' + tname(r.tech) + ' &nbsp;·&nbsp; ' : ''}
+            Last done: ${fd(r.lastDate)} &nbsp;·&nbsp; Next due: ${nd ? fd(nd.date) + (nd.adjusted ? ' (holiday adj.)' : '') : '—'}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="printRoute(${r.id})" style="background:rgba(255,255,255,.1);color:var(--white);border-color:rgba(255,255,255,.2)"><i class="ti ti-printer"></i> Print</button>
+          <button onclick="markDoneFromModal(${r.id})" class="btn-done"><i class="ti ti-check"></i> Mark done today</button>
+          <button onclick="closeModal()" style="background:transparent;border-color:rgba(255,255,255,.2);color:var(--white);font-size:18px;padding:5px 10px">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;${statusColors[st]}">${statusLabels[st]}</span>
+          ${nd && nd.adjusted ? '<span style="font-size:11px;background:var(--p-bg);color:var(--p-tx);border:1px solid var(--p-br);padding:3px 9px;border-radius:20px;font-weight:600">Holiday adjusted date</span>' : ''}
+        </div>
+        <div style="margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px">Route stops</div>
+          ${stopsHTML || '<div style="color:var(--muted);font-size:13px">No stops listed yet. Click the edit button to add addresses.</div>'}
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:center">Double Strike Pest Control &nbsp;·&nbsp; 574-825-9766 &nbsp;·&nbsp; doublestrikepestcontrol.com</div>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+}
+
+function closeModal() {
+  document.getElementById('route-modal')?.remove();
+}
+
+function markDoneFromModal(id) { markDone(id); }
+
+function printRoute(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+  const nd = calcNextDue(r.lastDate);
+  const stops = parseStops(r.notes);
+  let stopNum = 0;
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${r.name} — Route Sheet</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:28px;color:#0d1433;max-width:700px;margin:0 auto}
+    .header{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:3px solid #39ff14;padding-bottom:14px;margin-bottom:20px}
+    .route-name{font-size:24px;font-weight:900;color:#0d1433;letter-spacing:.01em}
+    .meta{font-size:12px;color:#6b7591;margin-top:4px}
+    .meta strong{color:#0d1433}
+    .stop-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #dde1ed;align-items:flex-start}
+    .stop-row:last-child{border-bottom:none}
+    .stop-num{width:24px;height:24px;border-radius:50%;background:#0d1433;color:#39ff14;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .stop-name{font-size:14px;font-weight:700;color:#0d1433}
+    .stop-addr{font-size:12px;color:#6b7591;margin-top:2px}
+    .stop-time{font-size:11px;font-weight:700;color:#2a6b0a;background:#eafbdf;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;margin-top:2px;border:1px solid #7cc94a}
+    .stop-flag{font-size:10px;font-weight:700;color:#7a5200;background:#fff8e6;padding:2px 6px;border-radius:10px;margin-top:2px;display:inline-block;border:1px solid #f0b429}
+    .section-label{font-size:11px;font-weight:700;color:#8892aa;text-transform:uppercase;letter-spacing:.08em;padding:10px 0 4px}
+    .footer{margin-top:24px;padding-top:12px;border-top:1px solid #dde1ed;font-size:11px;color:#8892aa;text-align:center}
+    @media print{button{display:none}}
+  
+/* Edit modal */
+.edit-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:500; display:flex; align-items:flex-end; justify-content:center; }
+@media(min-width:701px) { .edit-modal-overlay { align-items:center; } }
+.edit-modal-box { background:var(--white); border-radius:var(--r) var(--r) 0 0; width:100%; max-width:680px; max-height:92vh; overflow-y:auto; box-shadow:0 -4px 30px rgba(0,0,0,.2); display:flex; flex-direction:column; }
+@media(min-width:701px) { .edit-modal-box { border-radius:var(--r); max-height:90vh; } }
+.edit-modal-header { background:var(--navy); color:var(--white); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--green); flex-shrink:0; }
+.edit-modal-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; }
+.edit-modal-body { padding:1.25rem; overflow-y:auto; flex:1; }
+.edit-modal-footer { padding:1rem 1.25rem; border-top:1px solid var(--border); display:flex; gap:8px; background:var(--white); flex-shrink:0; }
+.edit-modal-footer button { flex:1; justify-content:center; font-size:14px; padding:10px; }
+.edit-field { margin-bottom:1.25rem; }
+.edit-field label { display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
+.edit-field input, .edit-field select, .edit-field textarea { width:100%; font-size:15px; padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; }
+.edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(13,20,51,.1); }
+.edit-field select { height:44px; }
+.edit-field textarea { height:180px; resize:vertical; line-height:1.6; }
+.edit-field .field-hint { font-size:11px; color:var(--muted); margin-top:5px; line-height:1.5; }
+.edit-section { font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.08em; margin:1.25rem 0 .75rem; padding-bottom:6px; border-bottom:2px solid var(--green); }
+
+/* Stop editor */
+.stop-editor { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.stop-item { display:flex; gap:8px; align-items:flex-start; background:var(--gray-100); border:1px solid var(--border); border-radius:var(--rs); padding:10px 12px; }
+.stop-item-left { display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; }
+.stop-item-row { display:flex; gap:6px; flex-wrap:wrap; }
+.stop-item input { font-size:14px; padding:7px 10px; border:1px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; flex:1; min-width:120px; }
+.stop-item input:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 2px rgba(13,20,51,.08); }
+.stop-item input.time-input { max-width:130px; flex:none; }
+.stop-item input.note-input { font-size:13px; color:var(--muted); }
+.stop-drag { cursor:grab; color:var(--gray-400); padding:2px 4px; font-size:18px; align-self:center; user-select:none; }
+.stop-drag:active { cursor:grabbing; }
+.btn-remove-stop { background:transparent; border:none; color:var(--d-tx); cursor:pointer; padding:4px 6px; font-size:16px; align-self:center; flex-shrink:0; border-radius:4px; }
+.btn-remove-stop:hover { background:var(--d-bg); }
+.btn-add-stop { width:100%; justify-content:center; border-style:dashed; color:var(--muted); font-size:13px; padding:10px; }
+.btn-add-stop:hover { background:var(--gray-100); border-color:var(--navy); color:var(--navy); }
+.stop-num-badge { width:22px; height:22px; border-radius:50%; background:var(--navy); color:var(--green); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; font-family:'Barlow Condensed',sans-serif; }
+
+/* Scheduled assignment cards */
+.assignment-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1rem 1.25rem; margin-bottom:8px; box-shadow:var(--sh); border-left:4px solid var(--i-br); }
+.assignment-card.today { border-left-color:var(--green); background:#f6fff0; }
+.assignment-card.past { border-left-color:var(--gray-200); opacity:.7; }
+.asgn-header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.asgn-route { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; color:var(--navy); }
+.asgn-meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.asgn-chip { font-size:11px; display:flex; align-items:center; gap:4px; color:var(--muted); }
+.asgn-chip i { font-size:13px; }
+.asgn-actions { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+
+/* Upcoming section */
+.upcoming-group { margin-bottom:1.5rem; }
+.upcoming-date-head { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; padding:6px 0; border-bottom:1px solid var(--border); margin-bottom:8px; }
+.upcoming-date-head.today-head { color:var(--green); border-bottom-color:var(--green); }
+
+/* Schedule assignment modal */
+.sa-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:500px) { .sa-grid { grid-template-columns:1fr; } }
+
+/* Mobile edit modal improvements */
+@media(max-width:700px) {
+  .sa-grid { grid-template-columns:1fr; }
+  .stop-item-row { flex-direction:column; }
+  .stop-item input.time-input { max-width:100%; }
+}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+</style></head><body>`);
+  w.document.write(`<div class="header">
+    <div>
+      <div class="route-name">${r.name}</div>
+      <div class="meta">
+        <strong>Technician:</strong> ${tname(r.tech) || 'Unassigned'} &nbsp;·&nbsp;
+        <strong>Last done:</strong> ${fd(r.lastDate)} &nbsp;·&nbsp;
+        <strong>Next due:</strong> ${nd ? fd(nd.date) + (nd.adjusted ? ' ★ holiday adj.' : '') : '—'}
+      </div>
+    </div>
+    <div style="font-size:11px;color:#8892aa;text-align:right">Double Strike Pest Control<br>574-825-9766</div>
+  </div>`);
+
+  stops.forEach(line => {
+    if (!line.startsWith('•')) {
+      w.document.write(`<div class="section-label">${line.replace(/^[•\-\*]+\s*/,'')}</div>`);
+      return;
+    }
+    stopNum++;
+    const s = parseStopLine(line);
+    w.document.write(`<div class="stop-row">
+      <div class="stop-num">${stopNum}</div>
+      <div style="flex:1">
+        <div class="stop-name">${s.name}</div>
+        ${s.addr ? `<div class="stop-addr">${s.addr}</div>` : ''}
+        ${s.flags.map(f => `<span class="stop-flag">${f}</span>`).join(' ')}
+      </div>
+      ${s.time ? `<div class="stop-time">${s.time}</div>` : ''}
+    </div>`);
+  });
+
+  w.document.write(`<div class="footer">Double Strike Pest Control &nbsp;·&nbsp; 574-825-9766 &nbsp;·&nbsp; doublestrikepestcontrol.com</div>
+  <script>window.print();setTimeout(()=>window.close(),1500);<\/script></body></html>`);
+  w.document.close();
+}
+
+// ─── MY ROUTES ─────────────────────────────────────────────────────────────
+function renderMyRoutes() {
+  const el = document.getElementById('my-routes-content');
+  if (!el) return;
+
+  if (!currentTech) {
+    el.innerHTML = `<div class="banner binfo"><i class="ti ti-user-question"></i>Select your name at the top to see your assigned routes.</div>`;
+    return;
+  }
+
+  // Find tech id for current user
+  const tech = techs.find(t => t.name === currentTech);
+  const myRoutes = tech
+    ? routes.filter(r => r.tech == tech.id)
+    : [];
+
+  const order = {overdue:0, soon:1, never:2, ok:3};
+  const sorted = [...myRoutes].sort((a,b) => order[status(a)] - order[status(b)]);
+
+  const ov = myRoutes.filter(r => status(r) === 'overdue');
+  const so = myRoutes.filter(r => status(r) === 'soon');
+  const nd = myRoutes.filter(r => {
+    const due = calcNextDue(r.lastDate);
+    if (!due) return false;
+    const now = new Date(); now.setHours(0,0,0,0);
+    const end = new Date(now); end.setDate(end.getDate()+7);
+    return due.date >= now && due.date <= end;
+  });
+
+  let html = `
+    <div class="page-head">
+      <div class="page-title"><i class="ti ti-user-check"></i>My Routes</div>
+      <div style="font-size:13px;color:var(--muted)">Logged in as <strong style="color:var(--navy)">${currentTech}</strong> &nbsp;·&nbsp; <a href="#" onclick="switchUser()" style="color:var(--navy);font-size:12px">Switch</a></div>
+    </div>`;
+
+  if (!tech) {
+    html += `<div class="banner bwarn"><i class="ti ti-alert-circle"></i>Your name (<strong>${currentTech}</strong>) isn't in the technician list yet. Ask the manager to add you in the Technicians tab and assign your routes.</div>`;
+  } else if (!myRoutes.length) {
+    html += `<div class="banner binfo"><i class="ti ti-info-circle"></i>No routes assigned to you yet. Ask the manager to assign routes in the Routes tab.</div>`;
+  } else {
+    // Summary strip
+    html += `<div class="stats" style="margin-bottom:1.25rem">
+      <div class="stat"><div class="stat-label">My routes</div><div class="stat-val">${myRoutes.length}</div></div>
+      <div class="stat"><div class="stat-label">Overdue</div><div class="stat-val red">${ov.length}</div></div>
+      <div class="stat"><div class="stat-label">Due this week</div><div class="stat-val amber">${nd.length}</div></div>
+    </div>`;
+
+    if (ov.length) {
+      html += `<div class="page-head" style="margin-bottom:10px"><div class="page-title" style="font-size:18px;color:var(--d-tx)"><i class="ti ti-alert-circle" style="color:var(--d-tx)"></i>Needs attention now</div></div>`;
+      html += ov.map(r => myRouteCard(r)).join('');
+      html += '<div style="margin-bottom:1.5rem"></div>';
+    }
+
+    if (nd.length) {
+      html += `<div class="page-head" style="margin-bottom:10px"><div class="page-title" style="font-size:18px;color:var(--w-tx)"><i class="ti ti-clock" style="color:var(--w-tx)"></i>Due this week</div></div>`;
+      html += nd.map(r => myRouteCard(r)).join('');
+      html += '<div style="margin-bottom:1.5rem"></div>';
+    }
+
+    const rest = sorted.filter(r => status(r) !== 'overdue' && !nd.includes(r));
+    if (rest.length) {
+      html += `<div class="page-head" style="margin-bottom:10px"><div class="page-title" style="font-size:18px"><i class="ti ti-map-2"></i>All my routes</div></div>`;
+      html += rest.map(r => myRouteCard(r)).join('');
+    }
+  }
+
+  el.innerHTML = html;
+}
+
+function myRouteCard(r) {
+  const st = status(r);
+  const cls = {overdue:'overdue',soon:'soon',ok:'ok',never:'never'}[st];
+  const nd = calcNextDue(r.lastDate);
+  const badge = {
+    overdue: '<span class="badge b-ov"><i class="ti ti-alert-circle"></i>Overdue ' + (days(r.lastDate)-28) + 'd</span>',
+    soon:    '<span class="badge b-so"><i class="ti ti-clock"></i>' + dueInLabel(r) + '</span>',
+    ok:      '<span class="badge b-ok"><i class="ti ti-circle-check"></i>' + dueInLabel(r) + '</span>',
+    never:   '<span class="badge b-nv">Not started</span>'
+  }[st];
+
+  return `<div class="my-route-card rc ${cls}">
+    <div class="my-rc-header">
+      <div>
+        <div class="my-rc-name">${r.name}</div>
+        <div class="rc-meta" style="margin-top:6px">
+          <span class="mi"><i class="ti ti-calendar"></i>Last: ${fd(r.lastDate)}</span>
+          ${nd ? `<span class="mi"><i class="ti ti-refresh"></i>Next: ${fd(nd.date)}${nd.adjusted?' <span style="font-size:10px;color:var(--p-tx)">★ holiday adj.</span>':''}</span>` : ''}
+          ${badge}
+        </div>
+      </div>
+      <div class="my-rc-actions">
+        <button class="btn-view" onclick="viewRoute(${r.id})"><i class="ti ti-eye"></i> View route</button>
+        <button class="btn-done" onclick="markDone(${r.id});renderMyRoutes()"><i class="ti ti-check"></i> Done today</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function switchUser() {
+  sessionStorage.removeItem('ds_current_tech');
+  currentTech = '';
+  showUserSelect();
+}
+
+
+// ─── EDIT ROUTE MODAL ─────────────────────────────────────────────────────
+function openEditModal(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+
+  const modal = document.createElement('div');
+  modal.className = 'edit-modal-overlay';
+  modal.id = 'edit-modal';
+  modal.innerHTML = `
+    <div class="edit-modal-box">
+      <div class="edit-modal-header">
+        <div class="edit-modal-title"><i class="ti ti-edit" style="font-size:18px;vertical-align:-2px;margin-right:8px;color:var(--green)"></i>Edit route</div>
+        <button onclick="closeEditModal()" style="background:transparent;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;padding:4px 8px;line-height:1">✕</button>
+      </div>
+      <div class="edit-modal-body">
+
+        <div class="edit-section">Route details</div>
+
+        <div class="edit-field">
+          <label>Route name</label>
+          <input type="text" id="em-name" value="${r.name.replace(/"/g,'&quot;')}" placeholder="e.g. Route 12 — North Elkhart">
+        </div>
+
+        <div class="edit-field">
+          <label>Assigned technician</label>
+          <select id="em-tech">${topts(r.tech)}</select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="edit-field">
+            <label>Last serviced date</label>
+            <input type="date" id="em-date" value="${r.lastDate || ''}">
+            <div class="field-hint">Changes the 28-day countdown from this date</div>
+          </div>
+          <div class="edit-field">
+            <label>Next due (auto-calculated)</label>
+            <input type="text" readonly value="${(() => { const nd = calcNextDue(r.lastDate); return nd ? fd(nd.date) + (nd.adjusted ? ' ★ holiday adj.' : '') : 'Set a last date'; })()}" style="background:var(--gray-100);color:var(--muted)">
+          </div>
+        </div>
+
+        <div class="edit-section">Stops &amp; addresses</div>
+
+        <div class="edit-field">
+          <label>Route stops &amp; notes</label>
+          <textarea id="em-notes" placeholder="Enter each stop on its own line. Start stops with • or - for the route sheet view.">${(r.notes || '')}</textarea>
+          <div class="field-hint">
+            Tips: Start each stop with <strong>•</strong> so it shows as a numbered stop in the View sheet.<br>
+            Include arrival times like <strong>Arrive 8:00 AM</strong> — they'll show up on the route sheet.<br>
+            Add notes like <strong>Hotel stay required</strong>, <strong>MONDAYS ONLY</strong>, or <strong>collect check</strong> anywhere.
+          </div>
+        </div>
+
+      </div>
+      <div class="edit-modal-footer">
+        <button onclick="closeEditModal()" style="background:var(--gray-100)"><i class="ti ti-x"></i> Cancel</button>
+        <button class="btn-danger" onclick="confirmDelete(${id})"><i class="ti ti-trash"></i> Delete</button>
+        <button class="btn-green" onclick="saveEditModal(${id})" style="flex:2"><i class="ti ti-check"></i> Save changes</button>
+      </div>
+    </div>`;
+
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeEditModal(); });
+  // Focus name field
+  setTimeout(() => document.getElementById('em-name')?.focus(), 100);
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal')?.remove();
+}
+
+function saveEditModal(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+  const changes = [];
+
+  const newName  = document.getElementById('em-name').value.trim() || r.name;
+  const newNotes = document.getElementById('em-notes').value.trim();
+  const newTech  = document.getElementById('em-tech').value || '';
+  const newDate  = document.getElementById('em-date').value;
+
+  if (newName  !== r.name)      changes.push({field:'Name',       from: r.name,            to: newName});
+  if (newNotes !== r.notes)     changes.push({field:'Notes',      from: '(updated)',       to: '(updated)'});
+  if (newTech  !== r.tech)      changes.push({field:'Technician', from: tname(r.tech)||'Unassigned', to: tname(newTech)||'Unassigned'});
+  if (newDate  && newDate !== r.lastDate) changes.push({field:'Last date', from: r.lastDate||'None', to: newDate});
+
+  r.name = newName;
+  r.notes = newNotes;
+  r.tech = newTech;
+  if (newDate) r.lastDate = newDate;
+
+  if (changes.length) {
+    hist.push({id: Date.now(), rn: r.name, who: currentTech||'Unknown', ts: Date.now(), type:'edit', changes});
+  }
+
+  closeEditModal();
+  save();
+  render();
+
+  // Show quick confirmation
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0d1433;color:#39ff14;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.3)';
+  toast.innerHTML = '<i class="ti ti-check" style="margin-right:6px"></i>Route saved!';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+function confirmDelete(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+  if (!confirm('Delete route "' + r.name + '"? This cannot be undone.')) return;
+  hist.push({id:Date.now(), rn:r.name, who:currentTech||'Unknown', ts:Date.now(), type:'edit', changes:[{field:'Route',from:r.name,to:'Deleted'}]});
+  routes = routes.filter(x => x.id !== id);
+  closeEditModal();
+  save();
+  render();
+}
+
+
+// ─── RENDER ROUTES (populates #rlist) ────────────────────────────────────
+function renderRoutes() {
+  const el = document.getElementById('rlist');
+  if (!el) return;
+
+  const techF = document.getElementById('tech-filter')?.value || '';
+  const order = {overdue:0, soon:1, never:2, ok:3};
+
+  // If a tech is logged in (not owner), only show their routes
+  const tech = techs.find(t => t.name === currentTech);
+  const isOwner = !currentTech || currentTech === 'Owner / Manager';
+
+  let s = [...routes].sort((a,b) => order[status(a)] - order[status(b)]);
+  if (af !== 'all') s = s.filter(r => status(r) === af);
+  if (techF) s = s.filter(r => r.tech == techF);
+  if (!isOwner && tech) s = s.filter(r => r.tech == tech.id);
+
+  el.innerHTML = s.length
+    ? s.map(r => routeCard(r)).join('')
+    : '<div class="empty-state"><i class="ti ti-map-off"></i><p>No routes match.</p></div>';
+}
+
+// ─── MARK DONE WITH DATE PICKER ──────────────────────────────────────────
+function markDone(id) {
+  const r = routes.find(x => x.id === id); if (!r) return;
+
+  // Show a small date-picker modal
+  const existing = document.getElementById('done-modal');
+  if (existing) existing.remove();
+
+  const today = new Date().toISOString().split('T')[0];
+  const modal = document.createElement('div');
+  modal.id = 'done-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:600;display:flex;align-items:center;justify-content:center;padding:1rem';
+  modal.innerHTML = `
+    <div style="background:var(--white);border-radius:var(--r);width:100%;max-width:380px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+      <div style="background:var(--navy);border-bottom:3px solid var(--green);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--white)"><i class="ti ti-circle-check" style="color:var(--green);margin-right:6px;vertical-align:-2px"></i>Mark as done</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">${r.name}</div>
+        </div>
+        <button onclick="document.getElementById('done-modal').remove()" style="background:transparent;border:none;color:rgba(255,255,255,.6);font-size:22px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div style="padding:1.25rem">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Date completed</div>
+        <input type="date" id="done-date" value="${today}" style="width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--rs);font-family:'Barlow',sans-serif;color:var(--text)">
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">This sets the start of the next 28-day cycle</div>
+      </div>
+      <div style="padding:0 1.25rem 1.25rem;display:flex;gap:8px">
+        <button onclick="document.getElementById('done-modal').remove()" style="flex:1;justify-content:center">Cancel</button>
+        <button class="btn-green" onclick="confirmDone(${id})" style="flex:2;justify-content:center"><i class="ti ti-check"></i> Confirm done</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+  document.getElementById('done-date').focus();
+}
+
+function confirmDone(id) {
+  const r = routes.find(x => x.id === id); if (!r) return;
+  const dateVal = document.getElementById('done-date')?.value;
+  if (!dateVal) { alert('Please select a date.'); return; }
+  r.lastDate = dateVal;
+  hist.push({id:Date.now(), rn:r.name, who:currentTech||'Unknown', ts:Date.now(), type:'done',
+    changes:[{field:'Completed', from:'', to: dateVal}]});
+  document.getElementById('done-modal')?.remove();
+  // close view/edit modals too
+  document.getElementById('route-modal')?.remove();
+  save(); render();
+  // toast
+  showToast('✓ ' + r.name + ' marked done!');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0d1433;color:#39ff14;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.3);white-space:nowrap';
+  t.innerHTML = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.style.opacity='0', 1800);
+  setTimeout(() => t.remove(), 2200);
+}
+
+// ─── CLICKABLE STAT CARDS ─────────────────────────────────────────────────
+function statClickable(label, val, cls, filterKey) {
+  const cursor = filterKey ? 'cursor:pointer' : '';
+  const hover  = filterKey ? 'title="Click to filter routes"' : '';
+  const click  = filterKey ? `onclick="statFilter('${filterKey}')"` : '';
+  return `<div class="stat" style="${cursor}" ${hover} ${click}>
+    <div class="stat-label">${label}</div>
+    <div class="stat-val ${cls}">${val}</div>
+    ${filterKey ? '<div style="font-size:10px;color:var(--muted);margin-top:4px"><i class="ti ti-filter" style="font-size:11px;vertical-align:-1px;margin-right:2px"></i>Click to filter</div>' : ''}
+  </div>`;
+}
+
+function statFilter(key) {
+  // Navigate to routes tab and apply filter
+  const routesNavItem = document.querySelector('.nav-item[onclick*="routes"]');
+  const mobileBtn = document.querySelector('.mobile-nav button[onclick*="routes"]');
+  if (routesNavItem) showTab('routes', routesNavItem);
+  else if (mobileBtn) showTab('routes', mobileBtn);
+  else {
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+    document.getElementById('pane-routes')?.classList.add('on');
+  }
+  // Apply filter
+  af = key;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  const matchBtn = [...document.querySelectorAll('.fb')].find(b => b.getAttribute('onclick')?.includes("'" + key + "'"));
+  if (matchBtn) matchBtn.classList.add('on');
+  renderRoutes();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+// ─── STOP EDITOR HELPERS ──────────────────────────────────────────────────
+function stopsToArray(notesStr) {
+  if (!notesStr) return [];
+  const lines = notesStr.split('\n').map(l => l.trim()).filter(Boolean);
+  const stops = [];
+  let sectionNote = '';
+  for (const line of lines) {
+    if (!line.startsWith('•') && !line.startsWith('-') && !line.startsWith('*')) {
+      sectionNote = line;
+      continue;
+    }
+    const clean = line.replace(/^[•\-\*]+\s*/, '');
+    const timeMatch = clean.match(/—?\s*Arrive\s+(\d+:\d+\s*(?:AM|PM))/i) ||
+                      clean.match(/—?\s*Depart\s+(\d+:\d+\s*(?:AM|PM))/i);
+    const time = timeMatch ? timeMatch[1] : '';
+    const name = clean.replace(/—?\s*(?:Arrive|Depart)\s+\d+:\d+\s*(?:AM|PM)/i, '').trim();
+    stops.push({ name, time, note: '' });
+  }
+  return stops;
+}
+
+function arrayToNotes(stops, headerLines) {
+  const parts = [];
+  if (headerLines) parts.push(headerLines);
+  stops.forEach(s => {
+    let line = '• ' + s.name;
+    if (s.time) line += ' — Arrive ' + s.time;
+    if (s.note) line += '\n  ' + s.note;
+    parts.push(line);
+  });
+  return parts.join('\n');
+}
+
+function renderStopEditor(containerId, stops) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  stops.forEach((stop, i) => {
+    const div = document.createElement('div');
+    div.className = 'stop-item';
+    div.dataset.index = i;
+    div.innerHTML = `
+      <span class="stop-drag" title="Drag to reorder">⠿</span>
+      <div class="stop-num-badge">${i+1}</div>
+      <div class="stop-item-left">
+        <div class="stop-item-row">
+          <input type="text" class="stop-name-input" placeholder="Customer name / location" value="${stop.name.replace(/"/g,'&quot;')}" oninput="updateStop('${containerId}',${i},'name',this.value)">
+          <input type="text" class="time-input" placeholder="Arrive 8:00 AM" value="${stop.time||''}" oninput="updateStop('${containerId}',${i},'time',this.value)">
+        </div>
+        <input type="text" class="note-input" placeholder="Address or special note (optional)" value="${(stop.note||'').replace(/"/g,'&quot;')}" oninput="updateStop('${containerId}',${i},'note',this.value)">
+      </div>
+      <button class="btn-remove-stop" onclick="removeStop('${containerId}',${i})" title="Remove stop"><i class="ti ti-x"></i></button>`;
+    container.appendChild(div);
+  });
+}
+
+// Store for active stop arrays keyed by containerId
+const _stopData = {};
+
+function initStopEditor(containerId, notesStr) {
+  _stopData[containerId] = stopsToArray(notesStr);
+  renderStopEditor(containerId, _stopData[containerId]);
+}
+
+function updateStop(cid, idx, field, value) {
+  if (_stopData[cid] && _stopData[cid][idx]) {
+    _stopData[cid][idx][field] = value;
+  }
+}
+
+function removeStop(cid, idx) {
+  if (_stopData[cid]) {
+    _stopData[cid].splice(idx, 1);
+    renderStopEditor(cid, _stopData[cid]);
+  }
+}
+
+function addStop(cid) {
+  if (!_stopData[cid]) _stopData[cid] = [];
+  _stopData[cid].push({ name:'', time:'', note:'' });
+  renderStopEditor(cid, _stopData[cid]);
+  // Focus last name input
+  setTimeout(() => {
+    const container = document.getElementById(cid);
+    const inputs = container?.querySelectorAll('.stop-name-input');
+    if (inputs?.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function getStopsAsNotes(cid, headerLines) {
+  const stops = (_stopData[cid] || []).filter(s => s.name.trim());
+  return arrayToNotes(stops, headerLines);
+}
+
+// ─── ADD ROUTE MODAL ──────────────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('add-modal')?.remove();
+  const modal = document.createElement('div');
+  modal.className = 'edit-modal-overlay';
+  modal.id = 'add-modal';
+  modal.innerHTML = `
+    <div class="edit-modal-box">
+      <div class="edit-modal-header">
+        <div class="edit-modal-title"><i class="ti ti-plus" style="color:var(--green);margin-right:8px;vertical-align:-2px"></i>Add new route</div>
+        <button onclick="document.getElementById('add-modal').remove()" style="background:transparent;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div class="edit-modal-body">
+
+        <div class="edit-section">Route details</div>
+        <div class="edit-field">
+          <label>Route name</label>
+          <input type="text" id="am-name" placeholder="e.g. Route 12 — North Elkhart" style="font-size:16px">
+        </div>
+        <div class="sa-grid">
+          <div class="edit-field">
+            <label>Assigned technician</label>
+            <select id="am-tech">${topts('')}</select>
+          </div>
+          <div class="edit-field">
+            <label>Last serviced date</label>
+            <input type="date" id="am-date">
+            <div class="field-hint">Leave blank if never serviced yet</div>
+          </div>
+        </div>
+
+        <div class="edit-section">Route stops</div>
+        <div class="edit-field">
+          <div class="field-hint" style="margin-bottom:10px">Add each stop below. Tap <strong>+ Add stop</strong> to add more. Include arrival times to show on the route sheet.</div>
+          <div class="stop-editor" id="am-stops"></div>
+          <button class="btn-add-stop" onclick="addStop('am-stops')"><i class="ti ti-plus"></i> Add stop</button>
+        </div>
+
+        <div class="edit-field">
+          <label>Route-level notes (optional)</label>
+          <input type="text" id="am-header" placeholder="e.g. Hotel stay required, MONDAYS ONLY, Depart 6:00 AM...">
+        </div>
+
+      </div>
+      <div class="edit-modal-footer">
+        <button onclick="document.getElementById('add-modal').remove()">Cancel</button>
+        <button class="btn-green" onclick="saveNewRoute()" style="flex:2;justify-content:center"><i class="ti ti-check"></i> Save route</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+  _stopData['am-stops'] = [];
+  renderStopEditor('am-stops', []);
+  setTimeout(() => document.getElementById('am-name')?.focus(), 100);
+}
+
+function saveNewRoute() {
+  const name = document.getElementById('am-name')?.value.trim();
+  if (!name) { alert('Please enter a route name.'); return; }
+  const header = document.getElementById('am-header')?.value.trim();
+  const notes = getStopsAsNotes('am-stops', header);
+  const newRoute = {
+    id: Date.now(),
+    name,
+    notes,
+    lastDate: document.getElementById('am-date')?.value || null,
+    tech: document.getElementById('am-tech')?.value || ''
+  };
+  routes.push(newRoute);
+  hist.push({id:Date.now(), rn:name, who:currentTech||'Unknown', ts:Date.now(), type:'edit',
+    changes:[{field:'Route', from:'', to:'Created by '+(currentTech||'Unknown')}]});
+  document.getElementById('add-modal')?.remove();
+  save(); render();
+  showToast('✓ ' + name + ' added!');
+}
+
+// ─── EDIT ROUTE MODAL (upgraded with stop editor) ─────────────────────────
+function openEditModal(id) {
+  const r = routes.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('edit-modal')?.remove();
+
+  const nd = calcNextDue(r.lastDate);
+  const modal = document.createElement('div');
+  modal.className = 'edit-modal-overlay';
+  modal.id = 'edit-modal';
+  modal.innerHTML = `
+    <div class="edit-modal-box">
+      <div class="edit-modal-header">
+        <div>
+          <div class="edit-modal-title"><i class="ti ti-edit" style="color:var(--green);margin-right:8px;vertical-align:-2px"></i>Edit route</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.55);margin-top:2px">${r.name}</div>
+        </div>
+        <button onclick="closeEditModal()" style="background:transparent;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div class="edit-modal-body">
+
+        <div class="edit-section">Route details</div>
+        <div class="edit-field">
+          <label>Route name</label>
+          <input type="text" id="em-name" value="${r.name.replace(/"/g,'&quot;')}" placeholder="Route name">
+        </div>
+        <div class="sa-grid">
+          <div class="edit-field">
+            <label>Assigned technician</label>
+            <select id="em-tech">${topts(r.tech)}</select>
+          </div>
+          <div class="edit-field">
+            <label>Last serviced date</label>
+            <input type="date" id="em-date" value="${r.lastDate||''}">
+          </div>
+        </div>
+        <div class="edit-field" style="background:var(--gray-100);border-radius:var(--rs);padding:10px 12px">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Next due (auto-calculated)</div>
+          <div style="font-size:15px;font-weight:600;color:var(--navy)">${nd ? fd(nd.date) + (nd.adjusted ? ' <span style="font-size:11px;color:var(--p-tx)">★ holiday adj.</span>' : '') : '—'}</div>
+        </div>
+
+        <div class="edit-section">Route stops</div>
+        <div class="edit-field">
+          <div class="field-hint" style="margin-bottom:10px">Edit stops below. Drag <strong>⠿</strong> to reorder. Changes save when you tap <strong>Save changes</strong>.</div>
+          <div class="stop-editor" id="em-stops"></div>
+          <button class="btn-add-stop" onclick="addStop('em-stops')"><i class="ti ti-plus"></i> Add stop</button>
+        </div>
+
+        <div class="edit-field">
+          <label>Route-level notes</label>
+          <input type="text" id="em-header" placeholder="Hotel stay required, MONDAYS ONLY, Depart 6:00 AM..." value="${getHeaderLine(r.notes).replace(/"/g,'&quot;')}">
+          <div class="field-hint">Header info that appears at the top of the route sheet</div>
+        </div>
+
+      </div>
+      <div class="edit-modal-footer">
+        <button onclick="closeEditModal()">Cancel</button>
+        <button class="btn-danger" onclick="confirmDelete(${id})"><i class="ti ti-trash"></i></button>
+        <button class="btn-green" onclick="saveEditModal(${id})" style="flex:2;justify-content:center"><i class="ti ti-check"></i> Save changes</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeEditModal(); });
+  initStopEditor('em-stops', r.notes);
+  setTimeout(() => document.getElementById('em-name')?.focus(), 100);
+}
+
+function getHeaderLine(notes) {
+  if (!notes) return '';
+  const lines = notes.split('\n').map(l => l.trim()).filter(Boolean);
+  const first = lines[0] || '';
+  // If first line is not a stop bullet, it's the header
+  if (first && !first.startsWith('•') && !first.startsWith('-') && !first.startsWith('*')) return first;
+  return '';
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal')?.remove();
+}
+
+function saveEditModal(id) {
+  const r = routes.find(x => x.id === id); if (!r) return;
+  const changes = [];
+  const newName   = document.getElementById('em-name')?.value.trim() || r.name;
+  const newTech   = document.getElementById('em-tech')?.value || '';
+  const newDate   = document.getElementById('em-date')?.value;
+  const header    = document.getElementById('em-header')?.value.trim();
+  const newNotes  = getStopsAsNotes('em-stops', header);
+
+  if (newName  !== r.name)   changes.push({field:'Name', from:r.name, to:newName});
+  if (newTech  !== r.tech)   changes.push({field:'Technician', from:tname(r.tech)||'Unassigned', to:tname(newTech)||'Unassigned'});
+  if (newDate && newDate !== r.lastDate) changes.push({field:'Last date', from:r.lastDate||'None', to:newDate});
+  if (newNotes !== r.notes)  changes.push({field:'Stops', from:'(updated)', to:'(updated)'});
+
+  r.name = newName; r.tech = newTech; r.notes = newNotes;
+  if (newDate) r.lastDate = newDate;
+  if (changes.length) hist.push({id:Date.now(), rn:r.name, who:currentTech||'Unknown', ts:Date.now(), type:'edit', changes});
+  closeEditModal();
+  save(); render();
+  showToast('✓ ' + r.name + ' saved!');
+}
+
+function confirmDelete(id) {
+  const r = routes.find(x => x.id === id);
+  if (!confirm('Delete route "' + (r?.name||'') + '"? Cannot be undone.')) return;
+  hist.push({id:Date.now(), rn:r?.name||'', who:currentTech||'Unknown', ts:Date.now(), type:'edit',
+    changes:[{field:'Route', from:r?.name||'', to:'Deleted'}]});
+  routes = routes.filter(x => x.id !== id);
+  closeEditModal();
+  save(); render();
+}
+
+// ─── ASSIGNMENT SCHEDULING ────────────────────────────────────────────────
+function openAssignModal(prefillRouteId) {
+  document.getElementById('assign-modal')?.remove();
+  const today = new Date().toISOString().split('T')[0];
+  const modal = document.createElement('div');
+  modal.className = 'edit-modal-overlay';
+  modal.id = 'assign-modal';
+  modal.innerHTML = `
+    <div class="edit-modal-box" style="max-width:500px">
+      <div class="edit-modal-header">
+        <div class="edit-modal-title"><i class="ti ti-calendar-plus" style="color:var(--green);margin-right:8px;vertical-align:-2px"></i>Schedule a route</div>
+        <button onclick="document.getElementById('assign-modal').remove()" style="background:transparent;border:none;color:rgba(255,255,255,.7);font-size:22px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div class="edit-modal-body">
+        <div class="sa-grid">
+          <div class="edit-field">
+            <label>Route</label>
+            <select id="asgn-route" style="font-size:15px;height:44px">
+              <option value="">— select a route —</option>
+              ${routes.map(r => `<option value="${r.id}" ${r.id==prefillRouteId?'selected':''}>${r.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="edit-field">
+            <label>Technician</label>
+            <select id="asgn-tech" style="font-size:15px;height:44px">
+              <option value="">— select tech —</option>
+              ${techs.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="sa-grid">
+          <div class="edit-field">
+            <label>Scheduled date</label>
+            <input type="date" id="asgn-date" value="${today}" style="font-size:16px">
+          </div>
+          <div class="edit-field">
+            <label>Start time (optional)</label>
+            <input type="time" id="asgn-time" style="font-size:16px">
+          </div>
+        </div>
+        <div class="edit-field">
+          <label>Notes for this assignment (optional)</label>
+          <input type="text" id="asgn-note" placeholder="e.g. Cover for Jake, priority visit..." style="font-size:15px">
+        </div>
+      </div>
+      <div class="edit-modal-footer">
+        <button onclick="document.getElementById('assign-modal').remove()">Cancel</button>
+        <button class="btn-green" onclick="saveAssignment()" style="flex:2;justify-content:center"><i class="ti ti-check"></i> Schedule it</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+  setTimeout(() => document.getElementById('asgn-route')?.focus(), 50);
+}
+
+function saveAssignment() {
+  const routeId = parseInt(document.getElementById('asgn-route')?.value);
+  const techId  = document.getElementById('asgn-tech')?.value;
+  const date    = document.getElementById('asgn-date')?.value;
+  const time    = document.getElementById('asgn-time')?.value;
+  const note    = document.getElementById('asgn-note')?.value.trim();
+  if (!routeId || isNaN(routeId)) { alert('Please select a route.'); return; }
+  if (!date)    { alert('Please select a date.'); return; }
+
+  const r = routes.find(x => x.id === routeId);
+  const t = techs.find(x => x.id == techId);
+
+  // Also update the route's assigned tech if selected
+  if (techId && r) r.tech = techId;
+
+  const asgn = {
+    id: Date.now(),
+    routeId, routeName: r?.name || '',
+    techId, techName: t?.name || 'Unassigned',
+    date, time: time||'', note: note||'',
+    completed: false, completedDate: null
+  };
+  assignments.push(asgn);
+  hist.push({id:Date.now(), rn:r?.name||'', who:currentTech||'Unknown', ts:Date.now(), type:'edit',
+    changes:[{field:'Scheduled', from:'', to:(t?.name||'Unassigned')+' on '+fd(date)+(time?' at '+fmtTime(time):'')+(note?' ('+note+')':'')}]});
+  document.getElementById('assign-modal')?.remove();
+  save(); render();
+  showToast('✓ Route scheduled for ' + fd(date));
+}
+
+function fmtTime(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = ((h % 12) || 12);
+  return h12 + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+
+function completeAssignment(id) {
+  const a = assignments.find(x => x.id === id); if (!a) return;
+  // Open done-date picker
+  const today = new Date().toISOString().split('T')[0];
+  const modal = document.createElement('div');
+  modal.id = 'done-asgn-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:700;display:flex;align-items:center;justify-content:center;padding:1rem';
+  modal.innerHTML = `
+    <div style="background:var(--white);border-radius:var(--r);width:100%;max-width:360px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+      <div style="background:var(--navy);border-bottom:3px solid var(--green);padding:1rem 1.25rem">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--white)"><i class="ti ti-circle-check" style="color:var(--green);margin-right:6px;vertical-align:-2px"></i>Mark assignment complete</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:2px">${a.routeName}</div>
+      </div>
+      <div style="padding:1.25rem">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Date completed</div>
+        <input type="date" id="done-asgn-date" value="${today}" style="width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--rs);font-family:'Barlow',sans-serif">
+      </div>
+      <div style="padding:0 1.25rem 1.25rem;display:flex;gap:8px">
+        <button onclick="document.getElementById('done-asgn-modal').remove()">Cancel</button>
+        <button class="btn-green" onclick="confirmCompleteAssignment(${id})" style="flex:2;justify-content:center"><i class="ti ti-check"></i> Confirm</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+}
+
+function confirmCompleteAssignment(id) {
+  const a = assignments.find(x => x.id === id); if (!a) return;
+  const dateVal = document.getElementById('done-asgn-date')?.value || new Date().toISOString().split('T')[0];
+  a.completed = true;
+  a.completedDate = dateVal;
+  // Also update route's lastDate
+  const r = routes.find(x => x.id === a.routeId);
+  if (r) r.lastDate = dateVal;
+  hist.push({id:Date.now(), rn:a.routeName, who:currentTech||'Unknown', ts:Date.now(), type:'done',
+    changes:[{field:'Assignment completed', from:'', to:dateVal}]});
+  document.getElementById('done-asgn-modal')?.remove();
+  save(); render();
+  showToast('✓ ' + a.routeName + ' marked complete!');
+}
+
+function deleteAssignment(id) {
+  if (!confirm('Remove this scheduled assignment?')) return;
+  assignments = assignments.filter(a => a.id !== id);
+  save(); renderAssignments();
+}
+
+function clearPastAssignments() {
+  if (!confirm('Remove all past completed assignments?')) return;
+  assignments = assignments.filter(a => !a.completed);
+  save(); renderAssignments();
+}
+
+// ─── RENDER ASSIGNMENTS ───────────────────────────────────────────────────
+function renderAssignments() {
+  const upEl   = document.getElementById('asgn-upcoming');
+  const pastEl = document.getElementById('asgn-past');
+  if (!upEl) return;
+
+  const now = new Date(); now.setHours(0,0,0,0);
+  const todayStr = now.toISOString().split('T')[0];
+
+  const tech = techs.find(t => t.name === currentTech);
+  const isOwner = !currentTech || currentTech === 'Owner / Manager';
+
+  let upcoming = assignments.filter(a => !a.completed && a.date >= todayStr)
+                             .sort((a,b) => a.date.localeCompare(b.date));
+  let past     = assignments.filter(a => a.completed || a.date < todayStr)
+                             .sort((a,b) => b.date.localeCompare(a.date));
+
+  if (!isOwner && tech) {
+    upcoming = upcoming.filter(a => a.techId == tech.id);
+    past     = past.filter(a => a.techId == tech.id);
+  }
+
+  if (!upcoming.length) {
+    upEl.innerHTML = '<div class="banner binfo"><i class="ti ti-calendar"></i>No upcoming assignments scheduled. Tap <strong>Schedule a route</strong> to add one.</div>';
+  } else {
+    // Group by date
+    const grouped = {};
+    upcoming.forEach(a => {
+      if (!grouped[a.date]) grouped[a.date] = [];
+      grouped[a.date].push(a);
+    });
+    upEl.innerHTML = Object.entries(grouped).map(([date, asgns]) => {
+      const isToday = date === todayStr;
+      const isTomorrow = date === (() => { const d=new Date(now); d.setDate(d.getDate()+1); return d.toISOString().split('T')[0]; })();
+      const dateLabel = isToday ? '📅 Today — ' + fdFull(date) : (isTomorrow ? 'Tomorrow — ' + fdFull(date) : fdFull(date));
+      return `<div class="upcoming-group">
+        <div class="upcoming-date-head ${isToday?'today-head':''}">${dateLabel}</div>
+        ${asgns.map(a => assignmentCard(a, false)).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  if (!past.length) {
+    pastEl.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0">No past assignments yet.</div>';
+  } else {
+    pastEl.innerHTML = past.slice(0,20).map(a => assignmentCard(a, true)).join('');
+  }
+}
+
+function assignmentCard(a, isPast) {
+  const isToday = a.date === new Date().toISOString().split('T')[0];
+  const cls = isPast ? 'past' : (isToday ? 'today' : '');
+  const r = routes.find(x => x.id === a.routeId);
+  return `<div class="assignment-card ${cls}">
+    <div class="asgn-header">
+      <div>
+        <div class="asgn-route">${a.routeName}</div>
+        <div class="asgn-meta">
+          ${a.techName ? `<span class="asgn-chip"><i class="ti ti-user"></i>${a.techName}</span>` : ''}
+          <span class="asgn-chip"><i class="ti ti-calendar"></i>${fdFull(a.date)}${a.time?' at '+fmtTime(a.time):''}</span>
+          ${a.note ? `<span class="asgn-chip"><i class="ti ti-notes"></i>${a.note}</span>` : ''}
+          ${a.completed ? `<span class="asgn-chip" style="color:var(--s-tx)"><i class="ti ti-circle-check"></i>Done ${fd(a.completedDate)}</span>` : ''}
+        </div>
+      </div>
+      <div class="asgn-actions">
+        ${!isPast && !a.completed ? `<button class="btn-view" onclick="viewRoute(${a.routeId})"><i class="ti ti-eye"></i> View</button>` : ''}
+        ${!a.completed ? `<button class="btn-done" onclick="completeAssignment(${a.id})"><i class="ti ti-check"></i> Done</button>` : ''}
+        <button class="btn-danger" onclick="deleteAssignment(${a.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── MY ROUTES: show scheduled assignments too ────────────────────────────
+function renderMyRoutes() {
+  const el = document.getElementById('my-routes-content');
+  if (!el) return;
+
+  if (!currentTech) {
+    el.innerHTML = `<div class="banner binfo"><i class="ti ti-user-question"></i>Select your name to see your routes.</div>`;
+    return;
+  }
+
+  const tech    = techs.find(t => t.name === currentTech);
+  const isOwner = !currentTech || currentTech === 'Owner / Manager';
+  const myRoutes = tech ? routes.filter(r => r.tech == tech.id) : [];
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  // Scheduled assignments for today and upcoming
+  const myAssignments = assignments.filter(a => {
+    if (a.completed) return false;
+    if (!isOwner && tech && a.techId != tech.id) return false;
+    return true;
+  }).sort((a,b) => a.date.localeCompare(b.date));
+
+  const todayAsgn = myAssignments.filter(a => a.date === todayStr);
+  const upcomingAsgn = myAssignments.filter(a => a.date > todayStr).slice(0,5);
+
+  const order = {overdue:0, soon:1, never:2, ok:3};
+  const sorted = [...myRoutes].sort((a,b) => order[status(a)] - order[status(b)]);
+  const ov = myRoutes.filter(r => status(r) === 'overdue');
+
+  let html = `
+    <div class="page-head">
+      <div class="page-title"><i class="ti ti-user-check"></i>My Routes</div>
+      <div style="font-size:13px;color:var(--muted)">
+        <strong style="color:var(--navy)">${currentTech}</strong>
+        &nbsp;<a href="#" onclick="switchUser()" style="color:var(--muted);font-size:11px">(switch)</a>
+      </div>
+    </div>`;
+
+  if (!tech && !isOwner) {
+    html += `<div class="banner bwarn"><i class="ti ti-alert-circle"></i>Your name isn't in the technician list. Ask the manager to add you in the Technicians tab.</div>`;
+    el.innerHTML = html; return;
+  }
+
+  // Today's scheduled assignments
+  if (todayAsgn.length) {
+    html += `<div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--s-tx);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-calendar-check" style="font-size:18px"></i>Scheduled for today</div>`;
+    html += todayAsgn.map(a => assignmentCard(a, false)).join('');
+    html += '<div style="margin-bottom:1.25rem"></div>';
+  }
+
+  // Upcoming assignments
+  if (upcomingAsgn.length) {
+    html += `<div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--i-tx);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-calendar-event" style="font-size:18px"></i>Upcoming</div>`;
+    html += upcomingAsgn.map(a => assignmentCard(a, false)).join('');
+    html += '<div style="margin-bottom:1.25rem"></div>';
+  }
+
+  // Overdue routes
+  if (ov.length) {
+    html += `<div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--d-tx);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-alert-circle" style="font-size:18px;color:var(--d-tx)"></i>Needs attention</div>`;
+    html += ov.map(r => myRouteCard(r)).join('');
+    html += '<div style="margin-bottom:1.25rem"></div>';
+  }
+
+  if (!todayAsgn.length && !upcomingAsgn.length && !ov.length) {
+    if (!myRoutes.length) {
+      html += `<div class="banner binfo"><i class="ti ti-info-circle"></i>No routes assigned yet. Ask the manager to assign routes or schedule them for you.</div>`;
+    } else {
+      html += `<div class="banner bsuc"><i class="ti ti-circle-check"></i>All routes on schedule — nothing urgent!</div>`;
+    }
+  }
+
+  // All my routes summary
+  if (myRoutes.length) {
+    html += `<div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="ti ti-map-2" style="font-size:18px"></i>All my routes (${myRoutes.length})</div>`;
+    html += sorted.map(r => myRouteCard(r)).join('');
+  }
+
+  el.innerHTML = html;
+}
+
+
+
+
+
+// ─── FIREBASE CONFIG ─────────────────────────────────────────────────────
+const FB_URL = 'https://double-strike-routes-50425-default-rtdb.firebaseio.com';
+
+function showStatus(msg, isError) {
+  let bar = document.getElementById('db-status-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'db-status-bar';
+    bar.style.cssText = 'position:fixed;top:62px;left:0;right:0;z-index:500;padding:10px 16px;font-size:13px;font-weight:600;text-align:center;transition:opacity 1s';
+    document.body.appendChild(bar);
+  }
+  bar.style.background = isError ? '#fee2e2' : '#dcfce7';
+  bar.style.color      = isError ? '#b91c1c' : '#15803d';
+  bar.style.opacity    = '1';
+  bar.textContent      = msg;
+  if (!isError) setTimeout(() => bar.style.opacity = '0', 3000);
+}
+
+async function fbGet(key) {
+  try {
+    const res = await fetch(FB_URL + '/' + key + '.json');
+    if (!res.ok) { showStatus('⚠ DB read error ' + res.status, true); return null; }
+    const val = await res.json();
+    return Array.isArray(val) ? val : null;
+  } catch(e) {
+    showStatus('⚠ Cannot reach database — check connection', true);
+    console.error('fbGet', key, e);
+    return null;
+  }
+}
+
+async function fbSet(key, data) {
+  try {
+    const res = await fetch(FB_URL + '/' + key + '.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) { showStatus('⚠ Save failed ' + res.status, true); }
+  } catch(e) {
+    showStatus('⚠ Save failed — check connection', true);
+    console.error('fbSet', key, e);
+  }
+}
+
+async function load() {
+  showStatus('Connecting to database...', false);
+  document.getElementById('stats-grid').innerHTML =
+    '<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted);font-size:14px">' +
+    '<i class="ti ti-loader" style="font-size:28px;display:block;margin-bottom:10px;animation:spin 1s linear infinite"></i>' +
+    'Loading your routes...</div>';
+
+  const [r, h, t, a] = await Promise.all([
+    fbGet('routes'), fbGet('hist'), fbGet('techs'), fbGet('assignments')
+  ]);
+
+  routes      = Array.isArray(r) ? r : [];
+  hist        = Array.isArray(h) ? h : [];
+  techs       = Array.isArray(t) ? t : [];
+  assignments = Array.isArray(a) ? a : [];
+
+  if (!routes.length) {
+    routes = PRELOADED_ROUTES.map(x => ({...x}));
+    showStatus('First run — loading 38 routes into database...', false);
+    await _doSave();
+    showStatus('✓ 38 routes loaded successfully!', false);
+  } else {
+    showStatus('✓ ' + routes.length + ' routes loaded', false);
+  }
+
+  promptWhoIsUsing();
+  render();
+  startSync();
+}
+
+let _saveTimer = null;
+function save() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(_doSave, 800);
+}
+
+async function _doSave() {
+  await Promise.all([
+    fbSet('routes', routes),
+    fbSet('hist',   hist),
+    fbSet('techs',  techs),
+    fbSet('assignments', assignments)
+  ]);
+}
+
+function startSync() {
+  setInterval(async () => {
+    const [r, h, t, a] = await Promise.all([
+      fbGet('routes'), fbGet('hist'), fbGet('techs'), fbGet('assignments')
+    ]);
+    let changed = false;
+    if (Array.isArray(r) && JSON.stringify(r) !== JSON.stringify(routes)) { routes = r; changed = true; }
+    if (Array.isArray(h) && JSON.stringify(h) !== JSON.stringify(hist))   { hist   = h; changed = true; }
+    if (Array.isArray(t) && JSON.stringify(t) !== JSON.stringify(techs))  { techs  = t; changed = true; }
+    if (Array.isArray(a) && JSON.stringify(a) !== JSON.stringify(assignments)) { assignments = a; changed = true; }
+    if (changed) render();
+  }, 15000);
+}
+
+
+
+
+function promptWhoIsUsing() {
+  // Ask who's using the app — stored in sessionStorage (per browser session only)
+  const saved = sessionStorage.getItem('ds_current_tech');
+  if (saved) { currentTech = saved; updateUserChip(); return; }
+  // Show a non-blocking prompt at top
+  showUserSelect();
+}
+
+function showUserSelect() {
+  const bar = document.createElement('div');
+  bar.id = 'user-select-bar';
+  bar.style.cssText = 'background:var(--navy);color:var(--white);padding:10px 1.25rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;';
+  bar.innerHTML = '<i class="ti ti-user-question" style="font-size:16px;color:var(--green)"></i><span>Who is using this device?</span>' +
+    '<select id="who-select" style="height:32px;font-size:13px;width:auto;min-width:160px;background:var(--navy-mid);color:var(--white);border-color:rgba(255,255,255,.2)">' +
+    '<option value="">— select your name —</option>' +
+    '<option value="Owner">Owner / Manager</option>' +
+    techs.map(t => `<option value="${t.name}">${t.name}</option>`).join('') +
+    '</select>' +
+    '<button onclick="setCurrentUser()" style="background:var(--green);color:var(--navy);border:none;font-weight:700;font-size:13px;padding:6px 14px;border-radius:var(--rs);cursor:pointer">Confirm</button>';
+  document.body.insertBefore(bar, document.body.children[1]);
+}
+
+function setCurrentUser() {
+  const sel = document.getElementById('who-select');
+  if (!sel || !sel.value) { alert('Please select your name.'); return; }
+  currentTech = sel.value;
+  sessionStorage.setItem('ds_current_tech', currentTech);
+  document.getElementById('user-select-bar')?.remove();
+  updateUserChip();
+  render(); // re-render everything filtered to this tech
+  // Auto-navigate to My Routes tab for techs
+  if (currentTech && currentTech !== 'Owner / Manager') {
+    const mineBtn = document.querySelector('.mobile-nav button[onclick*="myroutes"]') ||
+                    document.querySelector('.nav-item[onclick*="myroutes"]');
+    if (mineBtn) showTab('myroutes', mineBtn);
+  }
+}
+
+function updateUserChip() {
+  const chip = document.getElementById('today-chip');
+  const now = new Date();
+  chip.innerHTML = now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) +
+    (currentTech ? ' &nbsp;·&nbsp; <span style="color:var(--green);font-weight:600">' + currentTech + '</span>' : '');
+}
+
+
+
+// ─── STATUS ────────────────────────────────────────────────────────────────
+function days(ds) {
+  if (!ds) return null;
+  const a = new Date(ds), b = new Date();
+  a.setHours(0,0,0,0); b.setHours(0,0,0,0);
+  return Math.round((b - a) / 86400000);
+}
+function status(r) {
+  if (!r.lastDate) return 'never';
+  const d = days(r.lastDate);
+  if (d >= CYCLE) return 'overdue';
+  if (d >= CYCLE - 7) return 'soon';
+  return 'ok';
+}
+function fd(ds) {
+  if (!ds) return 'Never';
+  return new Date(ds).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'});
+}
+function fdFull(ds) {
+  return new Date(ds).toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+function dueInLabel(r) {
+  if (!r.lastDate) return 'Not scheduled';
+  const d = CYCLE - days(r.lastDate);
+  if (d <= 0) return 'Due now';
+  if (d === 1) return 'Due tomorrow';
+  return 'Due in ' + d + ' days';
+}
+function tname(id) {
+  if (!id) return '';
+  const t = techs.find(x => x.id == id);
+  return t ? t.name : '';
+}
+function topts(sel) {
+  return '<option value="">— unassigned —</option>' + techs.map(t =>
+    '<option value="' + t.id + '"' + (sel == t.id ? ' selected' : '') + '>' + t.name + '</option>'
+  ).join('');
+}
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+function tsStr(ts) {
+  return new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  updateUserChip();
+  const ov = routes.filter(r => status(r) === 'overdue');
+  const so = routes.filter(r => status(r) === 'soon');
+  const ok = routes.filter(r => status(r) === 'ok');
+  document.getElementById('stats-grid').innerHTML =
+    statClickable('Total routes', routes.length, '', 'all') +
+    statClickable('Overdue', ov.length, 'red', 'overdue') +
+    statClickable('Due this week', so.length, 'amber', 'soon') +
+    statClickable('On schedule', ok.length, 'green', 'ok');
+  const wb = document.getElementById('warn-banner');
+  wb.innerHTML = (ov.length || so.length)
+    ? '<div class="banner bwarn"><i class="ti ti-bell"></i>' + ov.length + ' route' + (ov.length!==1?'s':'') + ' overdue &nbsp;·&nbsp; ' + so.length + ' due this week</div>'
+    : (routes.length ? '<div class="banner bsuc"><i class="ti ti-circle-check"></i>All routes on schedule — great work!</div>' : '');
+  const _tech = techs.find(t => t.name === currentTech);
+  const _isOwner = !currentTech || currentTech === 'Owner / Manager';
+  const _ovShow = _isOwner ? ov : ov.filter(r => r.tech == (_tech?.id||'__none__'));
+  const _soShow = _isOwner ? so : so.filter(r => r.tech == (_tech?.id||'__none__'));
+  document.getElementById('dash-urgent').innerHTML = _ovShow.length ? _ovShow.map(r => routeCard(r)).join('') : '<div class="banner bsuc"><i class="ti ti-circle-check"></i>No overdue routes.</div>';
+  document.getElementById('dash-soon').innerHTML = _soShow.length ? _soShow.map(r => routeCard(r)).join('') : '<div class="banner bsuc"><i class="ti ti-circle-check"></i>Nothing due in the next 7 days.</div>';
+  populateDropdowns();
+  renderRoutes();
+  renderSchedule();
+  renderTechs();
+  renderHist();
+  renderMyRoutes();
+  renderAssignments();
+}
+
+function stat(label, val, cls) {
+  return '<div class="stat"><div class="stat-label">' + label + '</div><div class="stat-val ' + cls + '">' + val + '</div></div>';
+}
+
+function populateDropdowns() {
+  ['nt','sched-tech','tech-filter'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    const cur = el.value;
+    if (id === 'nt') { el.innerHTML = topts(cur); }
+    else { el.innerHTML = '<option value="">All technicians</option>' + techs.map(t => '<option value="' + t.id + '"' + (cur==t.id?' selected':'') + '>' + t.name + '</option>').join(''); }
+    el.value = cur;
+  });
+}
+
+function routeCard(r) {
+  const st = status(r);
+  const cls = {overdue:'overdue',soon:'soon',ok:'ok',never:'never'}[st];
+  const nd = calcNextDue(r.lastDate);
+  const badge = {
+    overdue: '<span class="badge b-ov"><i class="ti ti-alert-circle"></i>Overdue ' + (days(r.lastDate)-CYCLE) + 'd</span>',
+    soon:    '<span class="badge b-so"><i class="ti ti-clock"></i>' + dueInLabel(r) + '</span>',
+    ok:      '<span class="badge b-ok"><i class="ti ti-circle-check"></i>' + dueInLabel(r) + '</span>',
+    never:   '<span class="badge b-nv">Not started</span>'
+  }[st];
+  const tn = tname(r.tech);
+  return '<div class="rc ' + cls + '" id="card' + r.id + '">' +
+    '<div class="rc-top"><div style="flex:1;min-width:0">' +
+    '<div class="rc-name">' + r.name + '</div>' +
+    (tn ? '<div class="tech-badge"><i class="ti ti-user" style="font-size:12px"></i>' + tn + '</div>' : '') +
+    (r.notes ? '<div class="rc-notes">' + r.notes.replace(/
+/g,'<br>') + '</div>' : '') +
+    '</div><div class="rc-actions">' + badge +
+    '<button class="btn-view" onclick="viewRoute(' + r.id + ')"><i class="ti ti-eye"></i> View</button>' +
+    '<button class="btn-done" onclick="markDone(' + r.id + ')"><i class="ti ti-check"></i> Done today</button>' +
+    '<button onclick="openAssignModal(' + r.id + ')" title="Schedule this route"><i class="ti ti-calendar-plus"></i></button>' +
+    '<button onclick="openEditModal(' + r.id + ')" title="Edit route"><i class="ti ti-edit"></i></button>' +
+    '<button class="btn-danger" onclick="delRoute(' + r.id + ')"><i class="ti ti-trash"></i></button>' +
+    '</div></div>' +
+    '<div class="rc-meta">' +
+    '<span class="mi"><i class="ti ti-calendar"></i>Last: ' + fd(r.lastDate) + '</span>' +
+    (nd ? '<span class="mi"><i class="ti ti-refresh"></i>Next due: ' + fd(nd.date) + (nd.adjusted ? '<span class="hol-tag">Holiday adjusted</span>' : '') + '</span>' : '') +
+    '</div>' +
+    '' +
+      '<div><div style="font-size:14px;font-weight:600;color:var(--navy)">' + t.name + '</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin-top:1px">' + cnt + ' route' + (cnt!==1?'s':'') + ' assigned</div></div></div>' +
+      '<button class="btn-danger" onclick="delTech(' + t.id + ')"><i class="ti ti-trash"></i></button></div>';
+  }).join('');
+}
+
+function renderHist() {
+  const el = document.getElementById('hlist');
+  const recent = [...hist].reverse().slice(0, 50);
+  if (!recent.length) { el.innerHTML = '<div class="empty-state"><i class="ti ti-clock-off"></i><p>No history yet.</p></div>'; return; }
+  el.innerHTML = recent.map(h => {
+    const hasChanges = h.changes && h.changes.length;
+    return '<div class="hist-item">' +
+      '<div class="hi-main">' +
+        '<span class="hi-name">' +
+          (h.type === 'done' ? '<i class="ti ti-check" style="color:var(--s-tx);font-size:14px"></i>' : '<i class="ti ti-edit" style="color:var(--i-tx);font-size:14px"></i>') +
+          h.rn +
+        '</span>' +
+        '<div class="hi-right">' +
+          (h.who ? '<span style="font-size:11px;color:var(--i-tx);background:var(--i-bg);padding:2px 8px;border-radius:20px;font-weight:600"><i class="ti ti-user" style="font-size:11px;vertical-align:-1px;margin-right:3px"></i>' + h.who + '</span>' : '') +
+          '<span style="font-size:11px;color:var(--muted)">' + tsStr(h.ts) + '</span>' +
+          (h.type === 'done' ? '<span class="badge b-ok" style="font-size:10px">Marked done</span>' : '<span class="badge" style="font-size:10px;background:var(--i-bg);color:var(--i-tx);border:1px solid var(--i-br)">Edited</span>') +
+        '</div>' +
+      '</div>' +
+      (hasChanges ? '<div class="change-log">' +
+        h.changes.map(c => '<div class="change-entry"><span class="change-field">' + c.field + ':</span> <span>' + (c.from ? '"' + c.from + '" → ' : 'Set to ') + '"' + c.to + '"</span></div>').join('') +
+        '</div>' : '') +
+      '</div>';
+  }).join('');
+}
+
+// ─── ACTIONS ───────────────────────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-item, .mobile-nav button').forEach(b => b.classList.remove('on'));
+  document.getElementById('pane-' + name).classList.add('on');
+  btn.classList.add('on');
+  if (name === 'schedule') renderSchedule();
+  if (name === 'myroutes') renderMyRoutes();
+  if (name === 'assignments') renderAssignments();
+}
+
+function openAdd() { openAddModal(); return; // legacy document.getElementById('nd').value = new Date().toISOString().split('T')[0]; document.getElementById('nt').innerHTML = topts(''); document.getElementById('nn').focus(); }
+function closeAdd() { document.getElementById('add-modal')?.remove(); }
+
+function addRoute() {
+  const name = document.getElementById('nn').value.trim();
+  if (!name) { alert('Please enter a route name.'); return; }
+  routes.push({id: Date.now(), name, notes: document.getElementById('no').value.trim(), lastDate: document.getElementById('nd').value || null, tech: document.getElementById('nt').value || ''});
+  hist.push({id:Date.now(),rn:name,who:currentTech||'Unknown',ts:Date.now(),type:'edit',changes:[{field:'Route',from:'',to:'Added by '+( currentTech||'Unknown')}]});
+  document.getElementById('nn').value = ''; document.getElementById('no').value = ''; document.getElementById('nd').value = '';
+  closeAdd(); save(); render();
+}
+
+// markDone moved above
+
+function delRoute(id) {
+  if (!confirm('Delete this route?')) return;
+  const r = routes.find(x => x.id === id);
+  hist.push({id:Date.now(), rn:r?r.name:'Route', who:currentTech||'Unknown', ts:Date.now(), type:'edit', changes:[{field:'Route',from:r?r.name:'',to:'Deleted'}]});
+  routes = routes.filter(r => r.id !== id);
+  save(); render();
+}
+
+function toggleEdit(id) { openEditModal(id); } // redirects to modal
+
+function saveEdit(id) {
+  const r = routes.find(x => x.id === id); if (!r) return;
+  const changes = [];
+  const newName = document.getElementById('en' + id).value.trim() || r.name;
+  const newNotes = document.getElementById('eno' + id).value.trim();
+  const newTech = document.getElementById('et' + id).value || '';
+  const newDate = document.getElementById('ed' + id).value;
+  if (newName !== r.name) changes.push({field:'Name', from:r.name, to:newName});
+  if (newNotes !== r.notes) changes.push({field:'Notes', from:r.notes||'(empty)', to:newNotes||'(empty)'});
+  if (newTech !== r.tech) changes.push({field:'Technician', from:tname(r.tech)||'Unassigned', to:tname(newTech)||'Unassigned'});
+  if (newDate && newDate !== r.lastDate) changes.push({field:'Last date', from:r.lastDate||'None', to:newDate});
+  r.name = newName; r.notes = newNotes; r.tech = newTech;
+  if (newDate) r.lastDate = newDate;
+  if (changes.length) hist.push({id:Date.now(), rn:r.name, who:currentTech||'Unknown', ts:Date.now(), type:'edit', changes});
+  toggleEdit(id); save(); render();
+}
+
+function setF(f, btn) {
+  af = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderRoutes();
+}
+
+function addTech() {
+  const name = document.getElementById('new-tech').value.trim();
+  if (!name) return;
+  techs.push({id: Date.now(), name});
+  hist.push({id:Date.now(),rn:'Technician: '+name,who:currentTech||'Unknown',ts:Date.now(),type:'edit',changes:[{field:'Team',from:'',to:'Added technician '+name}]});
+  document.getElementById('new-tech').value = '';
+  save(); render();
+}
+
+function delTech(id) {
+  if (!confirm('Remove this technician?')) return;
+  const t = techs.find(x => x.id === id);
+  techs = techs.filter(x => x.id !== id);
+  routes.forEach(r => { if (r.tech == id) r.tech = ''; });
+  hist.push({id:Date.now(),rn:'Technician: '+(t?t.name:''),who:currentTech||'Unknown',ts:Date.now(),type:'edit',changes:[{field:'Team',from:t?t.name:'',to:'Removed'}]});
+  save(); render();
+}
+
+function clearHist() {
+  if (!confirm('Clear all history and change logs?')) return;
+  hist = []; save(); renderHist();
+}
+
+function exportCSV() {
+  const tf = document.getElementById('sched-tech')?.value || '';
+  const da = parseInt(document.getElementById('sched-days')?.value || '30');
+  const now = new Date(); now.setHours(0,0,0,0);
+  const end = new Date(now); end.setDate(end.getDate() + da);
+  let rows = routes.filter(r => r.lastDate).map(r => { const nd = calcNextDue(r.lastDate); return nd ? {...r, dd:nd.date, adj:nd.adjusted} : null; }).filter(r => r && r.dd >= now && r.dd <= end);
+  if (tf) rows = rows.filter(r => r.tech == tf);
+  rows.sort((a,b) => a.dd - b.dd);
+  const ov = routes.filter(r => status(r) === 'overdue');
+  const hdr = 'Due Date,Route,Technician,Status,Holiday Adjusted,Notes
+';
+  const ovR = ov.map(r => '"OVERDUE","' + r.name + '","' + (tname(r.tech)||'Unassigned') + '","OVERDUE","No","' + (r.notes||'').replace(/"/g,"'") + '"').join('
+');
+  const upR = rows.map(r => '"' + fdFull(r.dd) + '","' + r.name + '","' + (tname(r.tech)||'Unassigned') + '","Scheduled","' + (r.adj?'Yes':'No') + '","' + (r.notes||'').replace(/"/g,"'") + '"').join('
+');
+  const csv = hdr + (ovR ? ovR + '
+' : '') + upR;
+  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'DoubleStrike_Schedule_' + new Date().toISOString().split('T')[0] + '.csv'; a.click();
+}
+
+function printSched() {
+  const tf = document.getElementById('sched-tech')?.value || '';
+  const da = parseInt(document.getElementById('sched-days')?.value || '30');
+  const now = new Date(); now.setHours(0,0,0,0);
+  const end = new Date(now); end.setDate(end.getDate() + da);
+  let rows = routes.filter(r => r.lastDate).map(r => { const nd = calcNextDue(r.lastDate); return nd ? {...r, dd:nd.date, adj:nd.adjusted} : null; }).filter(r => r && r.dd >= now && r.dd <= end);
+  if (tf) rows = rows.filter(r => r.tech == tf);
+  rows.sort((a,b) => a.dd - b.dd);
+  const ov = routes.filter(r => status(r) === 'overdue');
+  const tLabel = tf ? ' — ' + tname(tf) : '';
+  const w = window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html><head><title>Double Strike Schedule</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0d1433}h1{font-size:20px;margin-bottom:4px}h2{font-size:15px;margin:20px 0 8px}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}th{background:#0d1433;color:#39ff14;padding:8px 10px;text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase}td{padding:9px 10px;border-bottom:1px solid #dde1ed}tr:nth-child(even) td{background:#f8f9fc}.ov{color:#b91c1c;font-weight:600}.sub{font-size:12px;color:#6b7591;margin-bottom:22px}.adj{font-size:10px;background:#f3e8ff;color:#6b21a8;padding:2px 6px;border-radius:10px;margin-left:6px;border:1px solid #c084fc}@media print{button{display:none}}
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:1000; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.modal-box { background:var(--white); border-radius:var(--r); max-width:700px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 8px 40px rgba(0,0,0,0.25); }
+.modal-header { background:var(--navy); color:var(--white); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-radius:var(--r) var(--r) 0 0; border-bottom:3px solid var(--green); }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:900; }
+.modal-body { padding:1.25rem; }
+.stop-row { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); align-items:flex-start; }
+.stop-row:last-child { border-bottom:none; }
+.stop-num { width:26px; height:26px; border-radius:50%; background:var(--navy); color:var(--green); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.stop-name { font-size:14px; font-weight:600; color:var(--navy); }
+.stop-addr { font-size:12px; color:var(--muted); margin-top:2px; }
+.stop-time { font-size:11px; font-weight:600; color:var(--s-tx); background:var(--s-bg); padding:2px 7px; border-radius:20px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+.stop-flag { font-size:11px; font-weight:600; color:var(--w-tx); background:var(--w-bg); padding:2px 7px; border-radius:20px; margin-top:2px; display:inline-block; }
+.my-route-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1.25rem; box-shadow:var(--sh); margin-bottom:12px; }
+.my-rc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px; }
+.my-rc-name { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:var(--navy); }
+.my-rc-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-view { background:var(--navy); color:var(--white); border-color:var(--navy); font-weight:600; }
+.btn-view:hover { background:var(--navy-mid); }
+@media print {
+  .no-print { display:none !important; }
+  .modal-overlay { position:static; background:none; padding:0; }
+  .modal-box { box-shadow:none; max-height:none; }
+  body > *:not(.modal-overlay) { display:none; }
+}
+
+/* Edit modal */
+.edit-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:500; display:flex; align-items:flex-end; justify-content:center; }
+@media(min-width:701px) { .edit-modal-overlay { align-items:center; } }
+.edit-modal-box { background:var(--white); border-radius:var(--r) var(--r) 0 0; width:100%; max-width:680px; max-height:92vh; overflow-y:auto; box-shadow:0 -4px 30px rgba(0,0,0,.2); display:flex; flex-direction:column; }
+@media(min-width:701px) { .edit-modal-box { border-radius:var(--r); max-height:90vh; } }
+.edit-modal-header { background:var(--navy); color:var(--white); padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--green); flex-shrink:0; }
+.edit-modal-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; }
+.edit-modal-body { padding:1.25rem; overflow-y:auto; flex:1; }
+.edit-modal-footer { padding:1rem 1.25rem; border-top:1px solid var(--border); display:flex; gap:8px; background:var(--white); flex-shrink:0; }
+.edit-modal-footer button { flex:1; justify-content:center; font-size:14px; padding:10px; }
+.edit-field { margin-bottom:1.25rem; }
+.edit-field label { display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-bottom:6px; }
+.edit-field input, .edit-field select, .edit-field textarea { width:100%; font-size:15px; padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; }
+.edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 3px rgba(13,20,51,.1); }
+.edit-field select { height:44px; }
+.edit-field textarea { height:180px; resize:vertical; line-height:1.6; }
+.edit-field .field-hint { font-size:11px; color:var(--muted); margin-top:5px; line-height:1.5; }
+.edit-section { font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.08em; margin:1.25rem 0 .75rem; padding-bottom:6px; border-bottom:2px solid var(--green); }
+
+/* Stop editor */
+.stop-editor { display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.stop-item { display:flex; gap:8px; align-items:flex-start; background:var(--gray-100); border:1px solid var(--border); border-radius:var(--rs); padding:10px 12px; }
+.stop-item-left { display:flex; flex-direction:column; gap:6px; flex:1; min-width:0; }
+.stop-item-row { display:flex; gap:6px; flex-wrap:wrap; }
+.stop-item input { font-size:14px; padding:7px 10px; border:1px solid var(--border); border-radius:var(--rs); background:var(--white); color:var(--text); font-family:'Barlow',sans-serif; flex:1; min-width:120px; }
+.stop-item input:focus { outline:none; border-color:var(--navy); box-shadow:0 0 0 2px rgba(13,20,51,.08); }
+.stop-item input.time-input { max-width:130px; flex:none; }
+.stop-item input.note-input { font-size:13px; color:var(--muted); }
+.stop-drag { cursor:grab; color:var(--gray-400); padding:2px 4px; font-size:18px; align-self:center; user-select:none; }
+.stop-drag:active { cursor:grabbing; }
+.btn-remove-stop { background:transparent; border:none; color:var(--d-tx); cursor:pointer; padding:4px 6px; font-size:16px; align-self:center; flex-shrink:0; border-radius:4px; }
+.btn-remove-stop:hover { background:var(--d-bg); }
+.btn-add-stop { width:100%; justify-content:center; border-style:dashed; color:var(--muted); font-size:13px; padding:10px; }
+.btn-add-stop:hover { background:var(--gray-100); border-color:var(--navy); color:var(--navy); }
+.stop-num-badge { width:22px; height:22px; border-radius:50%; background:var(--navy); color:var(--green); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; font-family:'Barlow Condensed',sans-serif; }
+
+/* Scheduled assignment cards */
+.assignment-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:1rem 1.25rem; margin-bottom:8px; box-shadow:var(--sh); border-left:4px solid var(--i-br); }
+.assignment-card.today { border-left-color:var(--green); background:#f6fff0; }
+.assignment-card.past { border-left-color:var(--gray-200); opacity:.7; }
+.asgn-header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.asgn-route { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:900; color:var(--navy); }
+.asgn-meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+.asgn-chip { font-size:11px; display:flex; align-items:center; gap:4px; color:var(--muted); }
+.asgn-chip i { font-size:13px; }
+.asgn-actions { display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+
+/* Upcoming section */
+.upcoming-group { margin-bottom:1.5rem; }
+.upcoming-date-head { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; padding:6px 0; border-bottom:1px solid var(--border); margin-bottom:8px; }
+.upcoming-date-head.today-head { color:var(--green); border-bottom-color:var(--green); }
+
+/* Schedule assignment modal */
+.sa-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media(max-width:500px) { .sa-grid { grid-template-columns:1fr; } }
+
+/* Mobile edit modal improvements */
+@media(max-width:700px) {
+  .sa-grid { grid-template-columns:1fr; }
+  .stop-item-row { flex-direction:column; }
+  .stop-item input.time-input { max-width:100%; }
+}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+</style></head><body>');
+  w.document.write('<h1>Double Strike Pest Control — Schedule' + tLabel + '</h1>');
+  w.document.write('<div class="sub">Printed: ' + new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) + ' &nbsp;·&nbsp; Next ' + da + ' days &nbsp;·&nbsp; Weekends &amp; holidays auto-adjusted</div>');
+  if (ov.length) {
+    w.document.write('<h2 style="color:#b91c1c">⚠ Overdue routes</h2><table><thead><tr><th>Route</th><th>Technician</th><th>Last done</th><th>Days overdue</th></tr></thead><tbody>');
+    ov.forEach(r => w.document.write('<tr><td class="ov">' + r.name + '</td><td>' + (tname(r.tech)||'—') + '</td><td>' + fd(r.lastDate) + '</td><td class="ov">' + (days(r.lastDate)-CYCLE) + ' days</td></tr>'));
+    w.document.write('</tbody></table>');
+  }
+  w.document.write('<h2>Upcoming schedule</h2><table><thead><tr><th>Due date</th><th>Route</th><th>Technician</th><th>Notes</th></tr></thead><tbody>');
+  if (rows.length) { rows.forEach(r => w.document.write('<tr><td>' + fdFull(r.dd) + (r.adj ? '<span class="adj">Holiday adj.</span>' : '') + '</td><td style="font-weight:600">' + r.name + '</td><td>' + (tname(r.tech)||'Unassigned') + '</td><td style="color:#6b7591">' + (r.notes||'').substring(0,80) + '</td></tr>')); }
+  else w.document.write('<tr><td colspan="4" style="color:#6b7591">No routes due in this window.</td></tr>');
+  w.document.write('</tbody></table><script>window.print();setTimeout(()=>window.close(),1500);<\/script></body></html>');
+  w.document.close();
+}
+
+load();
+</script>
+</body>
+</html>
